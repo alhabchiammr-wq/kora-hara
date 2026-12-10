@@ -43,6 +43,28 @@ nav a { color: white; text-decoration: none; margin: 0 10px; }
 }
 .card h2 { color: #31d17c; }
 footer { text-align: center; padding: 30px; color: #819187; }
+.players-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.player-card {
+  background: #151b18;
+  border: 1px solid #244d38;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  color: white;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.player-card:hover {
+  border-color: #39d353;
+  transform: translateY(-4px);
+}
 </style>
 </head>
 <body>
@@ -84,6 +106,36 @@ footer { text-align: center; padding: 30px; color: #819187; }
   <p>الموقع الرسمي لإحصائيات ونتائج كورة الحارة.</p>
 </section>
 
-<footer>KORA HARA © 2026 - 2027</footer>
+
+  <section class="section" id="players">
+  <h2>PLAYERS | اللاعبون</h2>
+  <p>قائمة لاعبي كورة الحارة</p>
+
+  <div class="players-grid">
+    <div class="player-card">بدر الشدوخي</div>
+    <div class="player-card">حمد</div>
+    <div class="player-card">تركي الدوسري</div>
+    <div class="player-card">تركي السدراني</div>
+    <div class="player-card">زياد السبيعي</div>
+    <div class="player-card">زياد با موسى</div>
+    <div class="player-card">زياد ختعمي</div>
+    <div class="player-card">صالح سليمان</div>
+    <div class="player-card">عبد الرحمن الحواس</div>
+    <div class="player-card">عبد الرحمن عبدلي</div>
+    <div class="player-card">عبد العزيز الحبشي</div>
+    <div class="player-card">عبد العزيز الصالح</div>
+    <div class="player-card">عبد الإله العتيبي</div>
+    <div class="player-card">عبد الله الدوسري</div>
+    <div class="player-card">عبد الملك الحناكي</div>
+    <div class="player-card">عمار ياسر</div>
+    <div class="player-card">محمد عبد الحافظ</div>
+    <div class="player-card">نواف باحاج</div>
+    <div class="player-card">نواف با موسى</div>
+    <div class="player-card">ياسر الدوسري</div>
+    <div class="player-card">يحيى زين</div>
+    <div class="player-card">سلمان خبراني</div>
+  </div>
+</section> 
+  <footer>KORA HARA © 2026 - 2027</footer>
 </body>
 </html>
