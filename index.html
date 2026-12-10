@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KORA HARA</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #080d0b;
+  color: white;
+}
+header {
+  padding: 25px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #1d3026;
+}
+.logo { color: #31d17c; font-size: 25px; font-weight: bold; }
+nav a { color: white; text-decoration: none; margin: 0 10px; }
+.hero {
+  padding: 85px 8%;
+  background: linear-gradient(120deg,#102c1d,#080d0b);
+}
+.hero h1 { font-size: 52px; margin: 0; }
+.hero h1 span { color: #31d17c; }
+.hero p { color: #b7c7bd; font-size: 18px; }
+.section { padding: 35px 8%; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 18px;
+}
+.card {
+  background: #111b15;
+  border: 1px solid #24392c;
+  border-radius: 14px;
+  padding: 24px;
+}
+.card h2 { color: #31d17c; }
+footer { text-align: center; padding: 30px; color: #819187; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">KORA HARA</div>
+  <nav>
+    <a href="#home">الرئيسية</a>
+    <a href="#players">اللاعبون</a>
+    <a href="#matches">المباريات</a>
+    <a href="#stats">الإحصائيات</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h1>MORE THAN <span>A GAME.</span></h1>
+  <p>مرحبًا بك في الموقع الرسمي لكورة الحارة</p>
+  <p>موسم 2026 - 2027</p>
+</section>
+
+<section class="section" id="players">
+  <h2>إحصائيات الفريق</h2>
+  <div class="cards">
+    <div class="card"><h2>22</h2><p>عدد اللاعبين</p></div>
+    <div class="card"><h2>2026</h2><p>الموسم الحالي</p></div>
+    <div class="card"><h2>⚽</h2><p>الهدافون</p></div>
+    <div class="card"><h2>🏆</h2><p>أفضل اللاعبين</p></div>
+  </div>
+</section>
+
+<section class="section" id="matches">
+  <div class="card">
+    <h2>المباراة القادمة</h2>
+    <p>سيتم الإعلان عن الموعد قريبًا</p>
+  </div>
+</section>
+
+<section class="section" id="stats">
+  <h2>MORE THAN A GAME.</h2>
+  <p>الموقع الرسمي لإحصائيات ونتائج كورة الحارة.</p>
+</section>
+
+<footer>KORA HARA © 2026 - 2027</footer>
+</body>
+</html>
