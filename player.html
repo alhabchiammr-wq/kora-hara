@@ -5,10 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KORA HARA | Player</title>
-
 <style>
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
   padding: 25px;
@@ -16,18 +14,12 @@ body {
   background: #080d0a;
   color: white;
 }
-
-.container {
-  max-width: 850px;
-  margin: auto;
-}
-
+.container { max-width: 850px; margin: auto; }
 .back {
   color: #39d353;
   text-decoration: none;
   font-weight: bold;
 }
-
 .profile {
   margin-top: 30px;
   padding: 35px 20px;
@@ -36,7 +28,6 @@ body {
   border: 1px solid #244d38;
   border-radius: 18px;
 }
-
 .avatar {
   width: 100px;
   height: 100px;
@@ -47,21 +38,14 @@ body {
   place-items: center;
   font-size: 42px;
 }
-
 h1 { margin-bottom: 10px; }
-
-.position {
-  color: #39d353;
-  font-size: 18px;
-}
-
+.position { color: #39d353; font-size: 18px; }
 .details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 15px;
   margin-top: 25px;
 }
-
 .detail {
   background: #151b18;
   padding: 25px 15px;
@@ -69,35 +53,18 @@ h1 { margin-bottom: 10px; }
   text-align: center;
   border: 1px solid #244d38;
 }
-
-.label {
-  color: #aaa;
-  margin-bottom: 12px;
-}
-
+.label { color: #aaa; margin-bottom: 12px; }
 .value {
   color: #39d353;
   font-size: 25px;
   font-weight: bold;
 }
-
-.note {
-  color: #aaa;
-  text-align: center;
-  margin-top: 30px;
-}
-
-footer {
-  text-align: center;
-  color: #777;
-  margin-top: 45px;
-}
+.note { color: #aaa; text-align: center; margin-top: 30px; }
+footer { text-align: center; color: #777; margin-top: 45px; }
 </style>
 </head>
-
 <body>
 <div class="container">
-
 <a class="back" href="index.html">← العودة إلى اللاعبين</a>
 
 <div class="profile">
@@ -112,12 +79,10 @@ footer {
     <div class="label">سنة الميلاد</div>
     <div class="value" id="birthYear">-</div>
   </div>
-
   <div class="detail">
     <div class="label">الطول</div>
     <div class="value" id="height">-</div>
   </div>
-
   <div class="detail">
     <div class="label">المركز</div>
     <div class="value" id="position">-</div>
@@ -125,74 +90,22 @@ footer {
 </div>
 
 <p class="note" id="message"></p>
-
 <footer>KORA HARA © 2026 - 2027</footer>
-
 </div>
 
 <script>
 const players = {
-
-const players = {
-  "عبد العزيز الصالح": {
-    year: "2010",
-    height: "177 سم",
-    position: "قلب دفاع"
-  },
-  "زياد الخثعمي": {
-    year: "2008",
-    height: "180 سم",
-    position: "وسط"
-  },
-  "عبد الرحمن عبدلي": {
-    year: "2008",
-    height: "176.5 سم",
-    position: "محور"
-  },
-  "تركي السدراني": {
-    year: "2008",
-    height: "177 سم",
-    position: "جناح أيسر"
-  },
-  "سلمان علي خبراني": {
-    year: "2008",
-    height: "169.5 سم",
-    position: "قلب دفاع"
-  },
-  "عبد العزيز الحبشي": {
-    year: "2011",
-    height: "160 سم",
-    position: "جناح أيسر"
-  },
-  "تركي الدوسري": {
-    year: "2008",
-    height: "171 سم",
-    position: "صانع لعب"
-  },
-  "عبد الإله العتيبي": {
-    year: "2008",
-    height: "180 سم",
-    position: "صانع لعب"
-  },
-  "ياسر الدوسري": {
-    year: "2013",
-    height: "165 سم",
-    position: "وسط"
-  },
-  "عبد الرحمن الحواس": {
-    year: "2008",
-    height: "173 سم",
-    position: "وسط"
-  },
-  "عمار ياسر": {
-    year: "2008",
-    height: "172 سم",
-    position: "غير محدد"
-  }
-};
-
-}
-  }
+  "عبد العزيز الصالح": { year: "2010", height: "177 سم", position: "قلب دفاع" },
+  "زياد الخثعمي": { year: "2008", height: "180 سم", position: "وسط" },
+  "عبد الرحمن عبدلي": { year: "2008", height: "176.5 سم", position: "محور" },
+  "تركي السدراني": { year: "2008", height: "177 سم", position: "جناح أيسر" },
+  "سلمان علي خبراني": { year: "2008", height: "169.5 سم", position: "قلب دفاع" },
+  "عبد العزيز الحبشي": { year: "2011", height: "160 سم", position: "جناح أيسر" },
+  "تركي الدوسري": { year: "2008", height: "171 سم", position: "صانع لعب" },
+  "عبد الإله العتيبي": { year: "2008", height: "180 سم", position: "صانع لعب" },
+  "ياسر الدوسري": { year: "2013", height: "165 سم", position: "وسط" },
+  "عبد الرحمن الحواس": { year: "2008", height: "173 سم", position: "وسط" },
+  "عمار ياسر": { year: "2008", height: "172 سم", position: "غير محدد" }
 };
 
 const params = new URLSearchParams(window.location.search);
@@ -213,6 +126,5 @@ if (player) {
     "لم تصل بيانات هذا اللاعب بعد، وسيتم تحديث ملفه لاحقًا.";
 }
 </script>
-
 </body>
 </html>
