@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الإدارة | KORA HARA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101713;color:white;font-family:Arial,sans-serif}
+header{background:#19231c;padding:25px;text-align:center;border-bottom:1px solid #34463a}
+header h1{margin:0;color:#75d58b}
+header p{color:#aab9ae}
+main{max-width:1000px;margin:25px auto;padding:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:#19231c;border:1px solid #34463a;border-radius:14px;padding:22px}
+.card h2{font-size:19px;margin-top:0}
+.card p{color:#aab9ae}
+button{background:#4b9b60;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;font-size:15px}
+#message{margin-top:20px;color:#75d58b}
+</style>
+</head>
+<body>
+<header>
+<h1>KORA HARA</h1>
+<p>لوحة تحكم المدير العام</p>
+</header>
+<main>
+<h2>مرحباً بك في الإدارة</h2>
+<div class="grid">
+<section class="card">
+<h2>إدارة اللاعبين</h2>
+<p>عرض اللاعبين وإدارة حساباتهم.</p>
+<button onclick="alert('سيتم تجهيز إدارة اللاعبين')">فتح</button>
+</section>
+<section class="card">
+<h2>المباريات</h2>
+<p>إدارة المباريات والنتائج.</p>
+<button onclick="alert('سيتم تجهيز المباريات')">فتح</button>
+</section>
+<section class="card">
+<h2>الحضور</h2>
+<p>متابعة حضور اللاعبين.</p>
+<button onclick="alert('سيتم تجهيز الحضور')">فتح</button>
+</section>
+<section class="card">
+<h2>التقييمات</h2>
+<p>متابعة تقييم اللاعبين.</p>
+<button onclick="alert('سيتم تجهيز التقييمات')">فتح</button>
+</section>
+</div>
+<p id="message"></p>
+<button id="logout" style="margin-top:25px">تسجيل الخروج</button>
+</main>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const message=document.getElementById("message");
+
+const {data:{session}}=await supabase.auth.getSession();
+
+if(!session){
+location.href="admin-login.html";
+}else{
+const {data,error}=await supabase.from("admin_roles")
+.select("role")
+.eq("user_id",session.user.id)
+.eq("role","general_manager");
+
+if(error || !data || data.length===0){
+await supabase.auth.signOut();
+location.href="admin-login.html";
+}
+}
+
+document.getElementById("logout").onclick=async()=>{
+await supabase.auth.signOut();
+location.href="admin-login.html";
+};
+</script>
+</body>
+</html>
