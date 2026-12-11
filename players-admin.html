@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة اللاعبين | KORA HARA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101713;color:white;font-family:Arial,sans-serif;padding:20px}
+header{background:#19231c;padding:22px;border-radius:14px;text-align:center}
+h1{color:#75d58b}
+main{max-width:900px;margin:25px auto}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #526657;background:#19231c;color:white;font-size:16px;margin:15px 0}
+table{width:100%;border-collapse:collapse;background:#19231c;border-radius:10px;overflow:hidden}
+th,td{padding:13px;border-bottom:1px solid #34463a;text-align:right}
+th{color:#75d58b}
+button{padding:10px 16px;background:#4b9b60;color:white;border:0;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<h1>KORA HARA</h1>
+<p>إدارة اللاعبين</p>
+</header>
+<main>
+<h2>قائمة اللاعبين</h2>
+<input id="search" placeholder="ابحث باسم اللاعب أو رقم العضوية">
+<p id="status">جارٍ تحميل اللاعبين...</p>
+<table>
+<thead><tr><th>رقم العضوية</th><th>اسم اللاعب</th></tr></thead>
+<tbody id="players"></tbody>
+</table>
+<br>
+<button onclick="location.href='admin.html'">العودة للوحة الإدارة</button>
+</main>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const status=document.getElementById("status");
+const tbody=document.getElementById("players");
+const search=document.getElementById("search");
+let allPlayers=[];
+
+async function loadPlayers(){
+const {data:{session}}=await supabase.auth.getSession();
+if(!session){location.href="admin-login.html";return;}
+
+const {data:roles,error:roleError}=await supabase
+.from("admin_roles").select("role")
+.eq("user_id",session.user.id)
+.eq("role","general_manager");
+
+if(roleError||!roles||roles.length===0){
+status.textContent="ليس لديك صلاحية الدخول.";
+return;
+}
+
+const {data,error}=await supabase
+.from("players")
+.select("player_code,name")
+.order("player_code");
+
+if(error){status.textContent="تعذر تحميل اللاعبين: "+error.message;return;}
+
+allPlayers=data||[];
+render(allPlayers);
+status.textContent="عدد اللاعبين: "+allPlayers.length;
+}
+
+function render(players){
+tbody.innerHTML="";
+players.forEach(player=>{
+const tr=document.createElement("tr");
+const code=document.createElement("td");
+const name=document.createElement("td");
+code.textContent=player.player_code||"";
+name.textContent=player.name||"";
+tr.append(code,name);
+tbody.appendChild(tr);
+});
+}
+
+search.addEventListener("input",()=>{
+const q=search.value.trim().toLowerCase();
+render(allPlayers.filter(p=>
+(p.name||"").toLowerCase().includes(q)||
+(p.player_code||"").toLowerCase().includes(q)
+));
+});
+
+loadPlayers();
+</script>
+</body>
+</html>
