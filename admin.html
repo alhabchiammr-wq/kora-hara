@@ -68,7 +68,7 @@ location.href="admin-login.html";
 const {data,error}=await supabase.from("admin_roles")
 .select("role")
 .eq("user_id",session.user.id)
-.eq("role","general_manager");
+.in("role",["general_manager","admin"]);
 
 if(error || !data || data.length===0){
 await supabase.auth.signOut();
