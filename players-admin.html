@@ -61,7 +61,7 @@ return;
 
 const {data,error}=await supabase
 .from("players")
-.select("player_code,name")
+.select("player_code,full_name")
 .order("player_code");
 
 if(error){status.textContent="تعذر تحميل اللاعبين: "+error.message;return;}
@@ -78,7 +78,7 @@ const tr=document.createElement("tr");
 const code=document.createElement("td");
 const name=document.createElement("td");
 code.textContent=player.player_code||"";
-name.textContent=player.name||"";
+name.textContent=player.full_name||"";
 tr.append(code,name);
 tbody.appendChild(tr);
 });
