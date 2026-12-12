@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -16,41 +17,49 @@ main{max-width:1000px;margin:25px auto;padding:15px}
 .card h2{font-size:19px;margin-top:0}
 .card p{color:#aab9ae}
 button{background:#4b9b60;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;font-size:15px}
+button:hover{opacity:.85}
 #message{margin-top:20px;color:#75d58b}
 </style>
 </head>
 <body>
 <header>
 <h1>KORA HARA</h1>
-<p>لوحة تحكم المدير العام</p>
+<p>لوحة تحكم الإدارة</p>
 </header>
 <main>
 <h2>مرحباً بك في الإدارة</h2>
 <div class="grid">
+
 <section class="card">
 <h2>إدارة اللاعبين</h2>
 <p>عرض اللاعبين وإدارة حساباتهم.</p>
 <button onclick="location.href='players-admin.html'">فتح إدارة اللاعبين</button>
 </section>
+
 <section class="card">
 <h2>المباريات</h2>
-<p>إدارة المباريات والنتائج.</p>
-<button onclick="alert('سيتم تجهيز المباريات')">فتح</button>
+<p>إضافة المباريات وتعديل الفرق والنتائج.</p>
+<button onclick="location.href='matches-admin.html'">فتح إدارة المباريات</button>
 </section>
+
 <section class="card">
 <h2>الحضور</h2>
-<p>متابعة حضور اللاعبين.</p>
-<button onclick="alert('سيتم تجهيز الحضور')">فتح</button>
+<p>متابعة حضور اللاعبين وغيابهم.</p>
+<button onclick="alert('سيتم تجهيز إدارة الحضور')">فتح</button>
 </section>
+
 <section class="card">
 <h2>التقييمات</h2>
-<p>متابعة تقييم اللاعبين.</p>
-<button onclick="alert('سيتم تجهيز التقييمات')">فتح</button>
+<p>متابعة أهداف وصناعات وتقييم اللاعبين.</p>
+<button onclick="alert('سيتم تجهيز إدارة التقييمات')">فتح</button>
 </section>
+
 </div>
+
 <p id="message"></p>
 <button id="logout" style="margin-top:25px">تسجيل الخروج</button>
 </main>
+
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -58,27 +67,25 @@ const SUPABASE_URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
 const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
 
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
-const message=document.getElementById("message");
-
 const {data:{session}}=await supabase.auth.getSession();
 
 if(!session){
-location.href="admin-login.html";
+ location.href="admin-login.html";
 }else{
-const {data,error}=await supabase.from("admin_roles")
-.select("role")
-.eq("user_id",session.user.id)
-.in("role",["general_manager","admin"]);
+ const {data,error}=await supabase.from("admin_roles")
+ .select("role")
+ .eq("user_id",session.user.id)
+ .in("role",["general_manager","admin"]);
 
-if(error || !data || data.length===0){
-await supabase.auth.signOut();
-location.href="admin-login.html";
-}
+ if(error || !data || data.length===0){
+  await supabase.auth.signOut();
+  location.href="admin-login.html";
+ }
 }
 
 document.getElementById("logout").onclick=async()=>{
-await supabase.auth.signOut();
-location.href="admin-login.html";
+ await supabase.auth.signOut();
+ location.href="admin-login.html";
 };
 </script>
 </body>
