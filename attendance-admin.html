@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة الحضور | KORA HARA</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101713;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:18px;
+}
+.container{max-width:850px;margin:auto}
+header{text-align:center;padding:20px}
+header h1{color:#75d58b;margin-bottom:8px}
+header p{color:#aab9ae}
+.card{
+ background:#19231c;
+ border:1px solid #34463a;
+ border-radius:14px;
+ padding:20px;
+ margin-bottom:18px;
+}
+h2{color:#75d58b;font-size:19px;margin-top:0}
+label{display:block;margin:13px 0 7px;color:#aab9ae}
+select{
+ width:100%;
+ padding:13px;
+ border-radius:8px;
+ background:#101713;
+ border:1px solid #445548;
+ color:white;
+ font-size:15px;
+}
+button{
+ border:0;
+ border-radius:8px;
+ padding:12px 17px;
+ cursor:pointer;
+ font-size:15px;
+ font-weight:bold;
+}
+.primary{background:#4b9b60;color:white;width:100%;margin-top:18px}
+.back{background:#34463a;color:white}
+.player{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:13px 0;
+ border-bottom:1px solid #34463a;
+}
+.player:last-child{border:0}
+.player-name{font-weight:bold}
+.player-code{font-size:12px;color:#aab9ae;margin-top:5px}
+.player select{max-width:155px}
+.message{margin-top:15px;text-align:center;color:#75d58b}
+.stats{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-top:15px;
+}
+.stat{
+ background:#101713;
+ padding:10px 14px;
+ border-radius:8px;
+ color:#aab9ae;
+}
+.stat strong{color:#75d58b}
+@media(max-width:480px){
+ .player{align-items:flex-start;flex-direction:column}
+ .player select{max-width:none}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h1>KORA HARA</h1>
+<p>إدارة حضور اللاعبين</p>
+<button class="back" onclick="location.href='admin.html'">العودة للوحة الإدارة</button>
+</header>
+
+<div class="card">
+<h2>اختيار المباراة</h2>
+<label>المباراة</label>
+<select id="matchSelect">
+<option value="">جاري تحميل المباريات...</option>
+</select>
+<div id="matchInfo" class="message"></div>
+</div>
+
+<div class="card">
+<h2>قائمة اللاعبين</h2>
+<p style="color:#aab9ae;font-size:13px">
+حدد حالة كل لاعب، ثم اضغط حفظ الحضور.
+</p>
+
+<div id="playersList">جاري تحميل اللاعبين...</div>
+
+<div class="stats">
+<div class="stat">حاضر: <strong id="presentCount">0</strong></div>
+<div class="stat">غائب: <strong id="absentCount">0</strong></div>
+<div class="stat">متأخر: <strong id="lateCount">0</strong></div>
+<div class="stat">معتذر: <strong id="excusedCount">0</strong></div>
+</div>
+
+<button class="primary" id="saveButton">حفظ الحضور</button>
+<div class="message" id="message"></div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const matchSelect=document.getElementById("matchSelect");
+const playersList=document.getElementById("playersList");
+const message=document.getElementById("message");
+
+let players=[];
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ }[char]));
+}
+
+async function checkAdmin(){
+ const {data:{session},error}=await db.auth.getSession();
+
+ if(error || !session){
+  location.href="admin-login.html";
+  return false;
+ }
+
+ const {data,error:roleError}=await db
+  .from("admin_roles")
+  .select("role")
+  .eq("user_id",session.user.id)
+  .in("role",["general_manager","admin"]);
+
+ if(roleError || !data || data.length===0){
+  alert("ليس لديك صلاحية الدخول");
+  location.href="admin-login.html";
+  return false;
+ }
+
+ return true;
+}
+
+async function loadMatches(){
+ const {data,error}=await db
+  .from("kh_matches")
+  .select("id,match_date,team_a_name,team_b_name,venue,status")
+  .order("match_date",{ascending:false});
+
+ if(error){
+  matchSelect.innerHTML='<option value="">تعذر تحميل المباريات</option>';
+  message.textContent=error.message;
+  return;
+ }
+
+ if(!data || data.length===0){
+  matchSelect.innerHTML='<option value="">لا توجد مباريات مسجلة</option>';
+  return;
+ }
+
+ matchSelect.innerHTML='<option value="">اختر المباراة</option>';
+
+ data.forEach(match=>{
+  const option=document.createElement("option");
+  option.value=match.id;
+  option.textContent=
+   (match.team_a_name+" × "+match.team_b_name)+
+   (match.match_date?" — "+new Date(match.match_date).toLocaleDateString("ar-SA"):"");
+  matchSelect.appendChild(option);
+ });
+}
+
+async function loadPlayers(){
+ playersList.textContent="جاري تحميل اللاعبين...";
+
+ const {data,error}=await db
+  .from("players")
+  .select("id,player_code,full_name,is_active")
+  .eq("is_active",true)
+  .order("player_code",{ascending:true});
+
+ if(error){
+  playersList.textContent="تعذر تحميل اللاعبين: "+error.message;
+  return;
+ }
+
+ players=data||[];
+
+ if(players.length===0){
+  playersList.textContent="لا يوجد لاعبون نشطون.";
+  return;
+ }
+
+ renderPlayers({});
+}
+
+function renderPlayers(saved){
+ playersList.innerHTML=players.map(player=>`
+  <div class="player">
+   <div>
+    <div class="player-name">${escapeHTML(player.full_name)}</div>
+    <div class="player-code">رقم العضوية: ${escapeHTML(player.player_code)}</div>
+   </div>
+
+   <select class="attendance-select" data-player="${player.id}">
+    <option value="">اختر الحالة</option>
+    <option value="present" ${saved[player.id]==="present"?"selected":""}>حاضر</option>
+    <option value="absent" ${saved[player.id]==="absent"?"selected":""}>غائب</option>
+    <option value="late" ${saved[player.id]==="late"?"selected":""}>متأخر</option>
+    <option value="excused" ${saved[player.id]==="excused"?"selected":""}>معتذر</option>
+   </select>
+  </div>
+ `).join("");
+
+ document.querySelectorAll(".attendance-select").forEach(select=>{
+  select.addEventListener("change",updateCounts);
+ });
+
+ updateCounts();
+}
+
+function updateCounts(){
+ const counts={present:0,absent:0,late:0,excused:0};
+
+ document.querySelectorAll(".attendance-select").forEach(select=>{
+  if(counts[select.value]!==undefined)counts[select.value]++;
+ });
+
+ document.getElementById("presentCount").textContent=counts.present;
+ document.getElementById("absentCount").textContent=counts.absent;
+ document.getElementById("lateCount").textContent=counts.late;
+ document.getElementById("excusedCount").textContent=counts.excused;
+}
+
+async function loadAttendance(matchId){
+ message.textContent="";
+
+ const {data,error}=await db
+  .from("kh_match_attendance")
+  .select("player_id,attendance_status")
+  .eq("match_id",matchId);
+
+ if(error){
+  message.textContent="تعذر تحميل الحضور: "+error.message;
+  return;
+ }
+
+ const saved={};
+ (data||[]).forEach(row=>{
+  saved[row.player_id]=row.attendance_status;
+ });
+
+ renderPlayers(saved);
+}
+
+matchSelect.addEventListener("change",async()=>{
+ const matchId=matchSelect.value;
+
+ if(!matchId){
+  renderPlayers({});
+  document.getElementById("matchInfo").textContent="";
+  return;
+ }
+
+ const selected=matchSelect.options[matchSelect.selectedIndex];
+ document.getElementById("matchInfo").textContent=selected.textContent;
+
+ await loadAttendance(matchId);
+});
+
+document.getElementById("saveButton").addEventListener("click",async()=>{
+ const matchId=matchSelect.value;
+
+ if(!matchId){
+  message.textContent="اختر المباراة أولاً";
+  return;
+ }
+
+ const selects=[...document.querySelectorAll(".attendance-select")];
+
+ const incomplete=selects.some(select=>!select.value);
+
+ if(incomplete){
+  message.textContent="حدد حالة جميع اللاعبين قبل الحفظ";
+  return;
+ }
+
+ const records=selects.map(select=>({
+  match_id:matchId,
+  player_id:Number(select.dataset.player),
+  attendance_status:select.value
+ }));
+
+ const button=document.getElementById("saveButton");
+ button.disabled=true;
+ button.textContent="جاري الحفظ...";
+ message.textContent="";
+
+ const {error}=await db
+  .from("kh_match_attendance")
+  .upsert(records,{onConflict:"match_id,player_id"});
+
+ button.disabled=false;
+ button.textContent="حفظ الحضور";
+
+ if(error){
+  message.textContent="تعذر حفظ الحضور: "+error.message;
+  return;
+ }
+
+ message.textContent="تم حفظ حضور اللاعبين بنجاح";
+});
+
+(async()=>{
+ const allowed=await checkAdmin();
+ if(!allowed)return;
+
+ await loadMatches();
+ await loadPlayers();
+})();
+</script>
+
+</body>
+</html>
