@@ -45,32 +45,22 @@ nav a {
   transition: 0.3s;
 }
 
-nav a:hover {
-  color: #31d17c;
-}
+nav a:hover { color: #31d17c; }
 
 .hero {
   padding: 85px 8%;
   background: linear-gradient(120deg,#102c1d,#080d0b);
 }
 
-.hero h1 {
-  font-size: 52px;
-  margin: 0;
-}
-
-.hero h1 span {
-  color: #31d17c;
-}
+.hero h1 { font-size: 52px; margin: 0; }
+.hero h1 span { color: #31d17c; }
 
 .hero p {
   color: #b7c7bd;
   font-size: 18px;
 }
 
-.section {
-  padding: 35px 8%;
-}
+.section { padding: 35px 8%; }
 
 .cards {
   display: grid;
@@ -85,9 +75,7 @@ nav a:hover {
   padding: 24px;
 }
 
-.card h2 {
-  color: #31d17c;
-}
+.card h2 { color: #31d17c; }
 
 .players-grid {
   display: grid;
@@ -123,9 +111,7 @@ nav a:hover {
   text-align: center;
 }
 
-.ranking-card h2 {
-  color: #31d17c;
-}
+.ranking-card h2 { color: #31d17c; }
 
 .ranking-button {
   display: inline-block;
@@ -144,6 +130,49 @@ nav a:hover {
   transform: translateY(-3px);
 }
 
+.stat-number {
+  color: #31d17c;
+  font-size: 30px;
+  margin: 12px 0 0;
+}
+
+.leader-list {
+  margin-top: 15px;
+  display: grid;
+  gap: 10px;
+}
+
+.leader-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #111b15;
+  border: 1px solid #24392c;
+  border-radius: 10px;
+  padding: 14px 17px;
+}
+
+.leader-item a {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.leader-item a:hover { color: #31d17c; }
+
+.leader-value {
+  color: #31d17c;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.status-message {
+  color: #a6b8ac;
+  text-align: center;
+  padding: 12px;
+}
+
 footer {
   text-align: center;
   padding: 30px;
@@ -151,17 +180,9 @@ footer {
 }
 
 @media(max-width:600px) {
-  header {
-    padding: 20px 5%;
-  }
-
-  .hero h1 {
-    font-size: 36px;
-  }
-
-  .section {
-    padding: 25px 5%;
-  }
+  header { padding: 20px 5%; }
+  .hero h1 { font-size: 36px; }
+  .section { padding: 25px 5%; }
 }
 </style>
 </head>
@@ -192,8 +213,8 @@ footer {
 
   <div class="cards">
     <div class="card">
-      <h2>22</h2>
-      <p>عدد اللاعبين</p>
+      <h2 id="playersCount">--</h2>
+      <p>عدد اللاعبين النشطين</p>
     </div>
 
     <div class="card">
@@ -203,7 +224,7 @@ footer {
 
     <div class="card">
       <h2>⚽</h2>
-      <p>الهدافون</p>
+      <p>نجوم كورة الحارة</p>
     </div>
 
     <div class="card">
@@ -216,7 +237,7 @@ footer {
 <section class="section" id="matches">
   <div class="card">
     <h2>المباراة القادمة</h2>
-    <p>سيتم الإعلان عن الموعد قريبًا</p>
+    <p>تابع جدول المباريات لمعرفة التفاصيل.</p>
     <a href="matches.html" class="ranking-button">عرض المباريات</a>
   </div>
 </section>
@@ -225,48 +246,56 @@ footer {
   <h2>SEASON STATISTICS | إحصائيات الموسم</h2>
   <p>إحصائيات وأرقام نجوم KORA HARA</p>
 
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:15px;margin-top:25px;">
+  <div class="cards" style="margin-top:25px;">
 
     <div class="player-card">
       <h3>⚽ المباريات</h3>
-      <h2>0</h2>
+      <h2 class="stat-number" id="matchesCount">--</h2>
     </div>
 
     <div class="player-card">
       <h3>🥅 الأهداف</h3>
-      <h2>0</h2>
+      <h2 class="stat-number" id="goalsCount">--</h2>
     </div>
 
     <div class="player-card">
       <h3>🎯 الصناعات</h3>
-      <h2>0</h2>
+      <h2 class="stat-number" id="assistsCount">--</h2>
     </div>
 
     <div class="player-card">
       <h3>🏆 الانتصارات</h3>
-      <h2>0</h2>
+      <h2 class="stat-number" id="winsCount">--</h2>
     </div>
 
   </div>
 
   <div class="player-card" style="margin-top:25px;">
     <h3>🥇 ترتيب الهدافين</h3>
-    <p>تابع ترتيب اللاعبين وإحصائياتهم</p>
+    <div class="leader-list" id="topScorers">
+      <p class="status-message">جاري تحميل البيانات...</p>
+    </div>
   </div>
 
   <div class="player-card" style="margin-top:15px;">
     <h3>🎯 أفضل صانعي اللعب</h3>
-    <p>تابع إحصائيات صانعي الأهداف</p>
+    <div class="leader-list" id="topAssists">
+      <p class="status-message">جاري تحميل البيانات...</p>
+    </div>
   </div>
 
   <div class="player-card" style="margin-top:15px;">
     <h3>⭐ أفضل اللاعبين تقييمًا</h3>
-    <p>تعرف على تقييمات اللاعبين</p>
+    <div class="leader-list" id="topRated">
+      <p class="status-message">جاري تحميل البيانات...</p>
+    </div>
   </div>
 
   <div class="player-card" style="margin-top:15px;">
     <h3>🏅 جائزة لاعب المباراة</h3>
-    <p>تعرف على الفائزين بجائزة رجل المباراة</p>
+    <div class="leader-list" id="topMOTM">
+      <p class="status-message">جاري تحميل البيانات...</p>
+    </div>
   </div>
 
   <div class="ranking-card">
@@ -281,7 +310,6 @@ footer {
   <p>قائمة لاعبي كورة الحارة</p>
 
   <div class="players-grid">
-
     <a href="player.html?name=بدر الشدوخي" class="player-card">بدر الشدوخي</a>
     <a href="player.html?name=حمد" class="player-card">حمد</a>
     <a href="player.html?name=تركي الدوسري" class="player-card">تركي الدوسري</a>
@@ -304,11 +332,184 @@ footer {
     <a href="player.html?name=ياسر الدوسري" class="player-card">ياسر الدوسري</a>
     <a href="player.html?name=يحيى زين" class="player-card">يحيى زين</a>
     <a href="player.html?name=سلمان علي خبراني" class="player-card">سلمان خبراني</a>
-
   </div>
 </section>
 
 <footer>KORA HARA © 2026 - 2027</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function setText(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function showEmpty(id, message) {
+  document.getElementById(id).innerHTML =
+    `<p class="status-message">${message}</p>`;
+}
+
+function showLeaders(id, list, field, suffix, decimals = 0) {
+  const container = document.getElementById(id);
+
+  if (!list.length) {
+    showEmpty(id, "لا توجد بيانات حتى الآن");
+    return;
+  }
+
+  container.innerHTML = list.map((player, index) => {
+    const value = Number(player[field]).toFixed(decimals);
+
+    return `
+      <div class="leader-item">
+        <a href="player.html?id=${encodeURIComponent(player.id)}">
+          ${index + 1}. ${player.name}
+        </a>
+        <span class="leader-value">${value} ${suffix}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+async function loadHomeStatistics() {
+  try {
+    const [
+      playersResult,
+      matchesResult,
+      statsResult
+    ] = await Promise.all([
+      supabaseClient
+        .from("players")
+        .select("id,full_name,is_active")
+        .eq("is_active", true),
+
+      supabaseClient
+        .from("kh_matches")
+        .select("id,goals_a,goals_b,status")
+        .eq("status", "completed"),
+
+      supabaseClient
+        .from("kh_player_match_stats")
+        .select("player_id,goals,assists,rating,man_of_the_match")
+    ]);
+
+    if (playersResult.error) throw playersResult.error;
+    if (matchesResult.error) throw matchesResult.error;
+    if (statsResult.error) throw statsResult.error;
+
+    const players = playersResult.data || [];
+    const matches = matchesResult.data || [];
+    const stats = statsResult.data || [];
+
+    setText("playersCount", players.length);
+    setText("matchesCount", matches.length);
+
+    const totalGoals = stats.reduce(
+      (sum, row) => sum + Number(row.goals || 0), 0
+    );
+
+    const totalAssists = stats.reduce(
+      (sum, row) => sum + Number(row.assists || 0), 0
+    );
+
+    const wins = matches.reduce((sum, match) => {
+      const a = Number(match.goals_a || 0);
+      const b = Number(match.goals_b || 0);
+      return sum + (a !== b ? 1 : 0);
+    }, 0);
+
+    setText("goalsCount", totalGoals);
+    setText("assistsCount", totalAssists);
+    setText("winsCount", wins);
+
+    const playerMap = new Map();
+
+    players.forEach(player => {
+      playerMap.set(player.id, {
+        id: player.id,
+        name: player.full_name,
+        goals: 0,
+        assists: 0,
+        ratingTotal: 0,
+        ratingCount: 0,
+        motm: 0
+      });
+    });
+
+    stats.forEach(row => {
+      const player = playerMap.get(row.player_id);
+      if (!player) return;
+
+      player.goals += Number(row.goals || 0);
+      player.assists += Number(row.assists || 0);
+
+      if (row.rating !== null && row.rating !== undefined) {
+        player.ratingTotal += Number(row.rating);
+        player.ratingCount++;
+      }
+
+      if (row.man_of_the_match === true) {
+        player.motm++;
+      }
+    });
+
+    const allPlayers = Array.from(playerMap.values());
+
+    const scorers = allPlayers
+      .filter(p => p.goals > 0)
+      .sort((a, b) => b.goals - a.goals)
+      .slice(0, 3);
+
+    const assistants = allPlayers
+      .filter(p => p.assists > 0)
+      .sort((a, b) => b.assists - a.assists)
+      .slice(0, 3);
+
+    const ratedPlayers = allPlayers
+      .filter(p => p.ratingCount > 0)
+      .map(p => ({
+        ...p,
+        average: p.ratingTotal / p.ratingCount
+      }))
+      .sort((a, b) => b.average - a.average)
+      .slice(0, 3);
+
+    const motmPlayers = allPlayers
+      .filter(p => p.motm > 0)
+      .sort((a, b) => b.motm - a.motm)
+      .slice(0, 3);
+
+    showLeaders("topScorers", scorers, "goals", "هدف");
+    showLeaders("topAssists", assistants, "assists", "صناعة");
+    showLeaders("topRated", ratedPlayers, "average", "/ 10", 1);
+    showLeaders("topMOTM", motmPlayers, "motm", "مرة");
+
+  } catch (error) {
+    console.error("Home statistics error:", error);
+
+    setText("playersCount", "!");
+    setText("matchesCount", "!");
+    setText("goalsCount", "!");
+    setText("assistsCount", "!");
+    setText("winsCount", "!");
+
+    showEmpty("topScorers", "تعذر تحميل البيانات");
+    showEmpty("topAssists", "تعذر تحميل البيانات");
+    showEmpty("topRated", "تعذر تحميل البيانات");
+    showEmpty("topMOTM", "تعذر تحميل البيانات");
+  }
+}
+
+loadHomeStatistics();
+</script>
 
 </body>
 </html>
