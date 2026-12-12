@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة المباريات | KORA HARA</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#0b0b0b;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+.container{max-width:900px;margin:auto}
+header{text-align:center;margin:20px 0 30px}
+h1{color:#d6ff00;margin-bottom:8px}
+.subtitle{color:#aaa}
+.card{
+ background:#171717;
+ border:1px solid #303030;
+ border-radius:15px;
+ padding:20px;
+ margin-bottom:20px;
+}
+h2{font-size:19px;margin-top:0;color:#d6ff00}
+label{display:block;margin:13px 0 7px;color:#ccc}
+input,select{
+ width:100%;
+ padding:13px;
+ border-radius:9px;
+ border:1px solid #444;
+ background:#101010;
+ color:white;
+ font-size:15px;
+}
+button{
+ border:0;
+ border-radius:9px;
+ padding:12px 16px;
+ cursor:pointer;
+ font-weight:bold;
+ font-size:14px;
+}
+.primary{background:#d6ff00;color:#111;width:100%;margin-top:18px}
+.secondary{background:#333;color:white}
+.danger{background:#8c2525;color:white}
+.match{
+ background:#101010;
+ border:1px solid #333;
+ border-radius:12px;
+ padding:16px;
+ margin-top:13px;
+}
+.match-top{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
+ color:#aaa;
+ font-size:13px;
+}
+.teams{
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ gap:10px;
+ margin:22px 0;
+ text-align:center;
+ font-weight:bold;
+}
+.score{font-size:25px;color:#d6ff00}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+.status{color:#d6ff00}
+.message{margin-top:12px;color:#d6ff00;text-align:center}
+.hidden{display:none}
+@media(max-width:500px){
+ body{padding:12px}
+ .card{padding:15px}
+ .teams{font-size:14px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h1>KORA HARA</h1>
+<div class="subtitle">لوحة إدارة المباريات</div>
+</header>
+
+<div class="card">
+<h2>إضافة مباراة جديدة</h2>
+
+<label>تاريخ ووقت المباراة</label>
+<input type="datetime-local" id="matchDate">
+
+<label>الملعب</label>
+<input type="text" id="venue" placeholder="اسم الملعب">
+
+<label>اسم الفريق الأول</label>
+<input type="text" id="teamA" value="الفريق الأول">
+
+<label>اسم الفريق الثاني</label>
+<input type="text" id="teamB" value="الفريق الثاني">
+
+<button class="primary" id="addMatch">إضافة المباراة</button>
+<div class="message" id="addMessage"></div>
+</div>
+
+<div class="card">
+<h2>المباريات المسجلة</h2>
+<div id="matchesList">جاري تحميل المباريات...</div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const list = document.getElementById("matchesList");
+
+async function checkAdmin(){
+ const {data:{session},error} = await db.auth.getSession();
+
+ if(error || !session){
+  location.href="login.html";
+  return false;
+ }
+
+ const {data:role,error:roleError} = await db
+  .from("admin_roles")
+  .select("role")
+  .eq("user_id",session.user.id)
+  .in("role",["general_manager","admin"]);
+
+ if(roleError || !role || role.length===0){
+  alert("ليس لديك صلاحية الدخول");
+  location.href="index.html";
+  return false;
+ }
+
+ return true;
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,function(char){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#039;"
+  }[char];
+ });
+}
+
+function formatDate(value){
+ if(!value)return "لم يحدد الموعد";
+ return new Date(value).toLocaleString("ar-SA",{
+  dateStyle:"medium",
+  timeStyle:"short"
+ });
+}
+
+function statusText(status){
+ if(status==="completed")return "منتهية";
+ if(status==="cancelled")return "ملغاة";
+ return "قادمة";
+}
+
+async function loadMatches(){
+ list.textContent="جاري تحميل المباريات...";
+
+ const {data,error}=await db
+  .from("kh_matches")
+  .select("*")
+  .order("match_date",{ascending:false});
+
+ if(error){
+  list.textContent="حدث خطأ أثناء تحميل المباريات: "+error.message;
+  return;
+ }
+
+ if(!data || data.length===0){
+  list.textContent="لا توجد مباريات مسجلة حتى الآن.";
+  return;
+ }
+
+ list.innerHTML=data.map(match=>`
+  <div class="match">
+   <div class="match-top">
+    <span>${formatDate(match.match_date)}</span>
+    <span class="status">${statusText(match.status)}</span>
+   </div>
+
+   <div style="color:#aaa;margin-top:8px">
+    ${escapeHTML(match.venue || "لم يحدد الملعب")}
+   </div>
+
+   <div class="teams">
+    <span>${escapeHTML(match.team_a_name)}</span>
+    <span class="score">${match.goals_a} - ${match.goals_b}</span>
+    <span>${escapeHTML(match.team_b_name)}</span>
+   </div>
+
+   <div class="actions">
+    <button class="secondary" onclick="editResult('${match.id}',${match.goals_a},${match.goals_b})">
+     تعديل النتيجة
+    </button>
+    <button class="secondary" onclick="changeStatus('${match.id}','${match.status}')">
+     تغيير الحالة
+    </button>
+    <button class="danger" onclick="deleteMatch('${match.id}')">
+     حذف
+    </button>
+   </div>
+  </div>
+ `).join("");
+}
+
+document.getElementById("addMatch").addEventListener("click",async()=>{
+ const date=document.getElementById("matchDate").value;
+ const venue=document.getElementById("venue").value.trim();
+ const teamA=document.getElementById("teamA").value.trim();
+ const teamB=document.getElementById("teamB").value.trim();
+ const message=document.getElementById("addMessage");
+
+ if(!date || !teamA || !teamB){
+  message.textContent="يرجى تحديد الموعد واسم الفريقين";
+  return;
+ }
+
+ const button=document.getElementById("addMatch");
+ button.disabled=true;
+ message.textContent="جاري الحفظ...";
+
+ const {error}=await db.from("kh_matches").insert({
+  match_date:new Date(date).toISOString(),
+  venue:venue || null,
+  team_a_name:teamA,
+  team_b_name:teamB
+ });
+
+ button.disabled=false;
+
+ if(error){
+  message.textContent="تعذر الحفظ: "+error.message;
+  return;
+ }
+
+ message.textContent="تمت إضافة المباراة بنجاح";
+ document.getElementById("matchDate").value="";
+ document.getElementById("venue").value="";
+ await loadMatches();
+});
+
+async function editResult(id,oldA,oldB){
+ const a=prompt("أدخل أهداف الفريق الأول:",oldA);
+ if(a===null)return;
+
+ const b=prompt("أدخل أهداف الفريق الثاني:",oldB);
+ if(b===null)return;
+
+ if(!/^\d+$/.test(a.trim()) || !/^\d+$/.test(b.trim())){
+  alert("أدخل أرقامًا صحيحة غير سالبة");
+  return;
+ }
+
+ const {error}=await db.from("kh_matches")
+  .update({
+   goals_a:Number(a),
+   goals_b:Number(b)
+  })
+  .eq("id",id);
+
+ if(error){
+  alert("تعذر تعديل النتيجة: "+error.message);
+  return;
+ }
+
+ alert("تم تحديث النتيجة");
+ loadMatches();
+}
+
+async function changeStatus(id,current){
+ const options=["scheduled","completed","cancelled"];
+ const labels=["قادمة","منتهية","ملغاة"];
+ const selected=prompt(
+  "اختر الحالة:\n1- قادمة\n2- منتهية\n3- ملغاة",
+  String(options.indexOf(current)+1)
+ );
+
+ if(selected===null)return;
+ const index=Number(selected)-1;
+
+ if(!Number.isInteger(index) || index<0 || index>2){
+  alert("اختيار غير صحيح");
+  return;
+ }
+
+ const {error}=await db.from("kh_matches")
+  .update({status:options[index]})
+  .eq("id",id);
+
+ if(error){
+  alert("تعذر تغيير الحالة: "+error.message);
+  return;
+ }
+
+ loadMatches();
+}
+
+async function deleteMatch(id){
+ if(!confirm("هل أنت متأكد من حذف المباراة؟ سيتم حذف سجلات حضورها وتقييماتها المرتبطة بها أيضًا."))return;
+
+ const {error}=await db.from("kh_matches")
+  .delete()
+  .eq("id",id);
+
+ if(error){
+  alert("تعذر حذف المباراة: "+error.message);
+  return;
+ }
+
+ alert("تم حذف المباراة");
+ loadMatches();
+}
+
+(async()=>{
+ const allowed=await checkAdmin();
+ if(allowed)await loadMatches();
+})();
+</script>
+
+</body>
+</html>
