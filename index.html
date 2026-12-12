@@ -5,44 +5,90 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KORA HARA</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #080d0b;
   color: white;
 }
+
 header {
   padding: 25px 8%;
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid #1d3026;
+  flex-wrap: wrap;
+  gap: 15px;
 }
-.logo { color: #31d17c; font-size: 25px; font-weight: bold; }
-nav a { color: white; text-decoration: none; margin: 0 10px; }
+
+.logo {
+  color: #31d17c;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 5px;
+  transition: 0.3s;
+}
+
+nav a:hover {
+  color: #31d17c;
+}
+
 .hero {
   padding: 85px 8%;
   background: linear-gradient(120deg,#102c1d,#080d0b);
 }
-.hero h1 { font-size: 52px; margin: 0; }
-.hero h1 span { color: #31d17c; }
-.hero p { color: #b7c7bd; font-size: 18px; }
-.section { padding: 35px 8%; }
+
+.hero h1 {
+  font-size: 52px;
+  margin: 0;
+}
+
+.hero h1 span {
+  color: #31d17c;
+}
+
+.hero p {
+  color: #b7c7bd;
+  font-size: 18px;
+}
+
+.section {
+  padding: 35px 8%;
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
   gap: 18px;
 }
+
 .card {
   background: #111b15;
   border: 1px solid #24392c;
   border-radius: 14px;
   padding: 24px;
 }
-.card h2 { color: #31d17c; }
-footer { text-align: center; padding: 30px; color: #819187; }
+
+.card h2 {
+  color: #31d17c;
+}
+
 .players-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -58,6 +104,8 @@ footer { text-align: center; padding: 30px; color: #819187; }
   text-align: center;
   color: white;
   font-weight: bold;
+  text-decoration: none;
+  display: block;
   transition: 0.3s;
 }
 
@@ -65,18 +113,71 @@ footer { text-align: center; padding: 30px; color: #819187; }
   border-color: #39d353;
   transform: translateY(-4px);
 }
+
+.ranking-card {
+  background: linear-gradient(120deg,#123b27,#111b15);
+  border: 1px solid #31d17c;
+  border-radius: 14px;
+  padding: 25px;
+  margin-top: 25px;
+  text-align: center;
+}
+
+.ranking-card h2 {
+  color: #31d17c;
+}
+
+.ranking-button {
+  display: inline-block;
+  background: #31d17c;
+  color: #07110b;
+  text-decoration: none;
+  padding: 13px 28px;
+  border-radius: 9px;
+  font-weight: bold;
+  margin-top: 10px;
+  transition: 0.3s;
+}
+
+.ranking-button:hover {
+  background: #24b968;
+  transform: translateY(-3px);
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #819187;
+}
+
+@media(max-width:600px) {
+  header {
+    padding: 20px 5%;
+  }
+
+  .hero h1 {
+    font-size: 36px;
+  }
+
+  .section {
+    padding: 25px 5%;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <header>
   <div class="logo">KORA HARA</div>
+
   <nav>
     <a href="#home">الرئيسية</a>
     <a href="#players">اللاعبون</a>
     <a href="matches.html">المباريات</a>
     <a href="#stats">الإحصائيات</a>
-    <a href="login.html" style="color:#31d17c;font-weight:bold;">تسجيل الدخول</a>
-</nav>
+    <a href="rankings.html">ترتيب اللاعبين</a>
+    <a href="admin-login.html" style="color:#31d17c;font-weight:bold;">دخول الإدارة</a>
   </nav>
 </header>
 
@@ -86,13 +187,29 @@ footer { text-align: center; padding: 30px; color: #819187; }
   <p>موسم 2026 - 2027</p>
 </section>
 
-<section class="section" id="players">
+<section class="section" id="overview">
   <h2>إحصائيات الفريق</h2>
+
   <div class="cards">
-    <div class="card"><h2>22</h2><p>عدد اللاعبين</p></div>
-    <div class="card"><h2>2026</h2><p>الموسم الحالي</p></div>
-    <div class="card"><h2>⚽</h2><p>الهدافون</p></div>
-    <div class="card"><h2>🏆</h2><p>أفضل اللاعبين</p></div>
+    <div class="card">
+      <h2>22</h2>
+      <p>عدد اللاعبين</p>
+    </div>
+
+    <div class="card">
+      <h2>2026</h2>
+      <p>الموسم الحالي</p>
+    </div>
+
+    <div class="card">
+      <h2>⚽</h2>
+      <p>الهدافون</p>
+    </div>
+
+    <div class="card">
+      <h2>🏆</h2>
+      <p>أفضل اللاعبين</p>
+    </div>
   </div>
 </section>
 
@@ -100,9 +217,9 @@ footer { text-align: center; padding: 30px; color: #819187; }
   <div class="card">
     <h2>المباراة القادمة</h2>
     <p>سيتم الإعلان عن الموعد قريبًا</p>
+    <a href="matches.html" class="ranking-button">عرض المباريات</a>
   </div>
 </section>
-
 
 <section class="section" id="stats">
   <h2>SEASON STATISTICS | إحصائيات الموسم</h2>
@@ -134,57 +251,64 @@ footer { text-align: center; padding: 30px; color: #819187; }
 
   <div class="player-card" style="margin-top:25px;">
     <h3>🥇 ترتيب الهدافين</h3>
-    <p>بانتظار أول مباراة في الموسم</p>
+    <p>تابع ترتيب اللاعبين وإحصائياتهم</p>
   </div>
 
   <div class="player-card" style="margin-top:15px;">
     <h3>🎯 أفضل صانعي اللعب</h3>
-    <p>بانتظار أول مباراة في الموسم</p>
+    <p>تابع إحصائيات صانعي الأهداف</p>
   </div>
 
   <div class="player-card" style="margin-top:15px;">
     <h3>⭐ أفضل اللاعبين تقييمًا</h3>
-    <p>بانتظار أول مباراة في الموسم</p>
+    <p>تعرف على تقييمات اللاعبين</p>
   </div>
 
   <div class="player-card" style="margin-top:15px;">
     <h3>🏅 جائزة لاعب المباراة</h3>
-    <p>بانتظار أول مباراة في الموسم</p>
+    <p>تعرف على الفائزين بجائزة رجل المباراة</p>
+  </div>
+
+  <div class="ranking-card">
+    <h2>🏆 PLAYER RANKINGS</h2>
+    <p>من هو أفضل لاعب في كورة الحارة؟</p>
+    <a href="rankings.html" class="ranking-button">عرض ترتيب اللاعبين</a>
   </div>
 </section>
 
-
-  <section class="section" id="players">
+<section class="section" id="players">
   <h2>PLAYERS | اللاعبون</h2>
   <p>قائمة لاعبي كورة الحارة</p>
 
   <div class="players-grid">
-    
-<a href="player.html?name=بدر الشدوخي" class="player-card">بدر الشدوخي</a>
-<a href="player.html?name=حمد" class="player-card">حمد</a>
-<a href="player.html?name=تركي الدوسري" class="player-card">تركي الدوسري</a>
-<a href="player.html?name=تركي السدراني" class="player-card">تركي السدراني</a>
-<a href="player.html?name=زياد السبيعي" class="player-card">زياد السبيعي</a>
-<a href="player.html?name=زياد با موسى" class="player-card">زياد با موسى</a>
-<a href="player.html?name=زياد الخثعمي" class="player-card">زياد ختعمي</a>
-<a href="player.html?name=صالح سليمان" class="player-card">صالح سليمان</a>
-<a href="player.html?name=عبد الرحمن الحواس" class="player-card">عبد الرحمن الحواس</a>
-<a href="player.html?name=عبد الرحمن عبدلي" class="player-card">عبد الرحمن عبدلي</a>
-<a href="player.html?name=عبد العزيز الحبشي" class="player-card">عبد العزيز الحبشي</a>
-<a href="player.html?name=عبد العزيز الصالح" class="player-card">عبد العزيز الصالح</a>
-<a href="player.html?name=عبد الإله العتيبي" class="player-card">عبد الإله العتيبي</a>
-<a href="player.html?name=عبد الله الدوسري" class="player-card">عبد الله الدوسري</a>
-<a href="player.html?name=عبد الملك الحناكي" class="player-card">عبد الملك الحناكي</a>
-<a href="player.html?name=عمار ياسر" class="player-card">عمار ياسر</a>
-<a href="player.html?name=محمد عبد الحافظ" class="player-card">محمد عبد الحافظ</a>
-<a href="player.html?name=نواف باحاج" class="player-card">نواف باحاج</a>
-<a href="player.html?name=نواف با موسى" class="player-card">نواف با موسى</a>
-<a href="player.html?name=ياسر الدوسري" class="player-card">ياسر الدوسري</a>
-<a href="player.html?name=يحيى زين" class="player-card">يحيى زين</a>
-<a href="player.html?name=سلمان علي خبراني" class="player-card">سلمان خبراني</a>
+
+    <a href="player.html?name=بدر الشدوخي" class="player-card">بدر الشدوخي</a>
+    <a href="player.html?name=حمد" class="player-card">حمد</a>
+    <a href="player.html?name=تركي الدوسري" class="player-card">تركي الدوسري</a>
+    <a href="player.html?name=تركي السدراني" class="player-card">تركي السدراني</a>
+    <a href="player.html?name=زياد السبيعي" class="player-card">زياد السبيعي</a>
+    <a href="player.html?name=زياد با موسى" class="player-card">زياد با موسى</a>
+    <a href="player.html?name=زياد الخثعمي" class="player-card">زياد ختعمي</a>
+    <a href="player.html?name=صالح سليمان" class="player-card">صالح سليمان</a>
+    <a href="player.html?name=عبد الرحمن الحواس" class="player-card">عبد الرحمن الحواس</a>
+    <a href="player.html?name=عبد الرحمن عبدلي" class="player-card">عبد الرحمن عبدلي</a>
+    <a href="player.html?name=عبد العزيز الحبشي" class="player-card">عبد العزيز الحبشي</a>
+    <a href="player.html?name=عبد العزيز الصالح" class="player-card">عبد العزيز الصالح</a>
+    <a href="player.html?name=عبد الإله العتيبي" class="player-card">عبد الإله العتيبي</a>
+    <a href="player.html?name=عبد الله الدوسري" class="player-card">عبد الله الدوسري</a>
+    <a href="player.html?name=عبد الملك الحناكي" class="player-card">عبد الملك الحناكي</a>
+    <a href="player.html?name=عمار ياسر" class="player-card">عمار ياسر</a>
+    <a href="player.html?name=محمد عبد الحافظ" class="player-card">محمد عبد الحافظ</a>
+    <a href="player.html?name=نواف باحاج" class="player-card">نواف باحاج</a>
+    <a href="player.html?name=نواف با موسى" class="player-card">نواف با موسى</a>
+    <a href="player.html?name=ياسر الدوسري" class="player-card">ياسر الدوسري</a>
+    <a href="player.html?name=يحيى زين" class="player-card">يحيى زين</a>
+    <a href="player.html?name=سلمان علي خبراني" class="player-card">سلمان خبراني</a>
 
   </div>
-</section> 
-  <footer>KORA HARA © 2026 - 2027</footer>
+</section>
+
+<footer>KORA HARA © 2026 - 2027</footer>
+
 </body>
 </html>
