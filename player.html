@@ -39,7 +39,7 @@ footer{text-align:center;color:#777;margin-top:45px}
   <div class="avatar">⚽</div>
   <h1 id="playerName">جاري التحميل...</h1>
   <p class="position" id="playerPosition">لاعب الفريق</p>
-  <p>الملف الشخصي الرسمي</p>
+  <p id="shirtNumber">الملف الشخصي الرسمي</p>
 </div>
 
 <div class="details">
@@ -54,6 +54,10 @@ footer{text-align:center;color:#777;margin-top:45px}
   <div class="detail">
     <div class="label">المركز</div>
     <div class="value" id="position">-</div>
+  </div>
+  <div class="detail">
+    <div class="label">رقم القميص</div>
+    <div class="value" id="shirt">-</div>
   </div>
 </div>
 
@@ -112,153 +116,129 @@ footer{text-align:center;color:#777;margin-top:45px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://qfncvkjrdqvzwnqbrypg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_fufIlSI8qBzob9fbzm8yXg";
+const SUPABASE_URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const el=id=>document.getElementById(id);
 
-const playerDetails = {
-  "عبد العزيز الصالح": {year:"2010",height:"177 سم"},
-  "زياد الخثعمي": {year:"2008",height:"180 سم"},
-  "عبد الرحمن عبدلي": {year:"2008",height:"176.5 سم"},
-  "تركي السدراني": {year:"2008",height:"177 سم"},
-  "سلمان علي خبراني": {year:"2008",height:"169.5 سم"},
-  "عبد العزيز الحبشي": {year:"2011",height:"160 سم"},
-  "تركي الدوسري": {year:"2008",height:"171 سم"},
-  "عبد الإله العتيبي": {year:"2008",height:"180 سم"},
-  "ياسر الدوسري": {year:"2013",height:"165 سم"},
-  "عبد الرحمن الحواس": {year:"2008",height:"173 سم"},
-  "عمار ياسر": {year:"2008",height:"172 سم"}
-};
+const name=new URLSearchParams(location.search).get("name")||"بدر الشدوخي";
 
-const params = new URLSearchParams(location.search);
-const name = params.get("name") || "بدر الشدوخي";
-
-const el = id => document.getElementById(id);
-
-function showError(message) {
-  el("message").textContent = message;
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  }[c]));
 }
 
-async function loadPlayer() {
-  el("playerName").textContent = name;
+function showError(message){
+  el("message").textContent=message;
+}
 
-  const {data: player, error: playerError} = await db
+async function loadPlayer(){
+  el("playerName").textContent=name;
+
+  const {data:player,error}=await db
     .from("players")
-    .select("id, full_name, position")
-    .eq("full_name", name)
+    .select("id,full_name,position,shirt_number,birth_year,height_cm")
+    .eq("full_name",name)
     .maybeSingle();
 
-  if (playerError) {
-    showError("تعذر تحميل بيانات اللاعب: " + playerError.message);
+  if(error){
+    showError("تعذر تحميل بيانات اللاعب: "+error.message);
     return;
   }
 
-  if (!player) {
+  if(!player){
     showError("لم يتم العثور على اللاعب في قاعدة البيانات.");
     return;
   }
 
-  el("playerName").textContent = player.full_name;
-  el("playerPosition").textContent = player.position || "لاعب KORA HARA";
-  el("position").textContent = player.position || "-";
-
-  const details = playerDetails[player.full_name];
-  if (details) {
-    el("birthYear").textContent = details.year;
-    el("height").textContent = details.height;
-  }
+  el("playerName").textContent=player.full_name;
+  el("playerPosition").textContent=player.position||"لاعب KORA HARA";
+  el("position").textContent=player.position||"-";
+  el("birthYear").textContent=player.birth_year??"-";
+  el("height").textContent=player.height_cm
+    ?Number(player.height_cm)+" سم":"-";
+  el("shirt").textContent=player.shirt_number??"-";
+  el("shirtNumber").textContent=player.shirt_number!=null
+    ?"رقم القميص: "+player.shirt_number
+    :"الملف الشخصي الرسمي";
 
   await loadStats(player.id);
 }
 
-async function loadStats(playerId) {
-  const {data: stats, error} = await db
+async function loadStats(playerId){
+  const {data:stats,error}=await db
     .from("kh_player_match_stats")
-    .select("match_id, goals, assists, rating, man_of_the_match")
-    .eq("player_id", playerId);
+    .select("match_id,goals,assists,rating,man_of_the_match")
+    .eq("player_id",playerId);
 
-  if (error) {
-    showError("تعذر تحميل الإحصائيات: " + error.message);
+  if(error){
+    showError("تعذر تحميل الإحصائيات: "+error.message);
     return;
   }
 
-  const rows = stats || [];
-  const totalGoals = rows.reduce((sum, r) => sum + (r.goals || 0), 0);
-  const totalAssists = rows.reduce((sum, r) => sum + (r.assists || 0), 0);
-  const motm = rows.filter(r => r.man_of_the_match).length;
-  const rated = rows.filter(r => r.rating !== null && r.rating !== undefined);
-  const average = rated.length
-    ? rated.reduce((sum, r) => sum + Number(r.rating), 0) / rated.length
-    : null;
+  const rows=stats||[];
+  const goals=rows.reduce((s,r)=>s+(r.goals||0),0);
+  const assists=rows.reduce((s,r)=>s+(r.assists||0),0);
+  const motm=rows.filter(r=>r.man_of_the_match).length;
+  const rated=rows.filter(r=>r.rating!==null&&r.rating!==undefined);
 
-  el("matches").textContent = rated.length;
-  el("goals").textContent = totalGoals;
-  el("assists").textContent = totalAssists;
-  el("motm").textContent = motm;
-  el("averageRating").textContent = average === null
-    ? "لا يوجد"
-    : average.toFixed(2);
+  const average=rated.length
+    ?rated.reduce((s,r)=>s+Number(r.rating),0)/rated.length
+    :null;
 
-  if (!rows.length) {
-    el("history").innerHTML =
+  el("matches").textContent=rated.length;
+  el("goals").textContent=goals;
+  el("assists").textContent=assists;
+  el("motm").textContent=motm;
+  el("averageRating").textContent=average===null
+    ?"لا يوجد":average.toFixed(2);
+
+  if(!rows.length){
+    el("history").innerHTML=
       '<tr><td colspan="5">لا توجد مباريات مسجلة حتى الآن.</td></tr>';
     return;
   }
 
-  const matchIds = [...new Set(rows.map(r => r.match_id))];
+  const ids=[...new Set(rows.map(r=>r.match_id))];
 
-  const {data: matches, error: matchError} = await db
+  const {data:matches,error:matchError}=await db
     .from("kh_matches")
-    .select("id, match_date, team_a_name, team_b_name")
-    .in("id", matchIds);
+    .select("id,match_date,team_a_name,team_b_name")
+    .in("id",ids);
 
-  if (matchError) {
-    showError("تعذر تحميل تفاصيل المباريات: " + matchError.message);
+  if(matchError){
+    showError("تعذر تحميل تفاصيل المباريات: "+matchError.message);
     return;
   }
 
-  const matchMap = {};
-  (matches || []).forEach(m => matchMap[m.id] = m);
+  const matchMap={};
+  (matches||[]).forEach(m=>matchMap[m.id]=m);
 
-  const sorted = [...rows].sort((a,b) => {
-    const da = matchMap[a.match_id]?.match_date || "";
-    const dbb = matchMap[b.match_id]?.match_date || "";
+  const sorted=[...rows].sort((a,b)=>{
+    const da=matchMap[a.match_id]?.match_date||"";
+    const dbb=matchMap[b.match_id]?.match_date||"";
     return dbb.localeCompare(da);
   });
 
-  el("history").innerHTML = sorted.map(r => {
-    const match = matchMap[r.match_id];
-    const matchName = match
-      ? `${match.team_a_name} × ${match.team_b_name}`
-      : "مباراة";
-    const date = match?.match_date
-      ? new Date(match.match_date).toLocaleDateString("ar-SA")
-      : "-";
-    const rating = r.rating === null || r.rating === undefined
-      ? "-"
-      : Number(r.rating).toFixed(1);
+  el("history").innerHTML=sorted.map(r=>{
+    const m=matchMap[r.match_id];
+    const matchName=m
+      ?m.team_a_name+" × "+m.team_b_name:"مباراة";
+    const date=m?.match_date
+      ?new Date(m.match_date).toLocaleDateString("ar-SA"):"-";
+    const rating=r.rating==null?"-":Number(r.rating).toFixed(1);
 
-    return `
-      <tr>
-        <td>${escapeHTML(matchName)}</td>
-        <td>${escapeHTML(date)}</td>
-        <td>${r.goals ?? 0}</td>
-        <td>${r.assists ?? 0}</td>
-        <td class="rating">${rating}</td>
-      </tr>
-    `;
+    return `<tr>
+      <td>${escapeHTML(matchName)}</td>
+      <td>${escapeHTML(date)}</td>
+      <td>${r.goals??0}</td>
+      <td>${r.assists??0}</td>
+      <td class="rating">${rating}</td>
+    </tr>`;
   }).join("");
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[c]));
 }
 
 loadPlayer();
