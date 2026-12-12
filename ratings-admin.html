@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التقييمات والإحصائيات | KORA HARA</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101713;color:white;font-family:Arial,sans-serif;padding:15px}
+.container{max-width:1000px;margin:auto}
+header{text-align:center;padding:22px}
+header h1{color:#75d58b}
+header p{color:#aab9ae}
+.card{background:#19231c;border:1px solid #34463a;border-radius:14px;padding:20px;margin-bottom:18px}
+h2{color:#75d58b;font-size:19px;margin-top:0}
+label{display:block;color:#aab9ae;margin:12px 0 7px}
+select,input{background:#101713;color:white;border:1px solid #445548;border-radius:8px;padding:11px;width:100%;font-size:15px}
+button{border:0;border-radius:8px;padding:12px 17px;cursor:pointer;font-weight:bold;font-size:14px}
+.primary{background:#4b9b60;color:white;width:100%;margin-top:18px}
+.back{background:#34463a;color:white}
+.message{text-align:center;color:#75d58b;margin-top:14px}
+.player{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid #34463a}
+.player:last-child{border:0}
+.player-name{font-weight:bold}
+.player-code{font-size:12px;color:#aab9ae;margin-top:5px}
+.player input{min-width:0;text-align:center}
+.motm{text-align:center}
+.motm input{width:20px;height:20px;accent-color:#75d58b}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:#101713;border:1px solid #34463a;border-radius:10px;padding:16px;text-align:center}
+.stat span{display:block;color:#aab9ae;font-size:13px;margin-bottom:9px}
+.stat strong{font-size:25px;color:#75d58b}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:12px 8px;text-align:center;border-bottom:1px solid #34463a}
+th{color:#75d58b;font-size:13px}
+td{font-size:14px}
+.table-wrap{overflow-x:auto}
+.section-title{margin-top:25px}
+.empty{text-align:center;color:#aab9ae;padding:20px}
+@media(max-width:650px){
+ body{padding:9px}
+ .card{padding:13px}
+ .player{grid-template-columns:1.5fr 1fr 1fr;gap:7px}
+ .player .rating-field{grid-column:2}
+ .player .motm{grid-column:3}
+ .player input{padding:9px 4px}
+ .player:before{display:none}
+ .player-head{display:none}
+ th,td{padding:10px 6px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h1>KORA HARA</h1>
+<p>إدارة التقييمات والإحصائيات</p>
+<button class="back" onclick="location.href='admin.html'">العودة للوحة الإدارة</button>
+</header>
+
+<div class="card">
+<h2>اختيار المباراة</h2>
+<label>حدد المباراة التي تريد تسجيل إحصائياتها</label>
+<select id="matchSelect">
+<option value="">جاري تحميل المباريات...</option>
+</select>
+<div id="matchInfo" class="message"></div>
+</div>
+
+<div class="card">
+<h2>تسجيل تقييمات اللاعبين</h2>
+<p style="color:#aab9ae;font-size:13px">
+أدخل الأهداف والصناعات والتقييم من 10، وحدد نجم المباراة.
+</p>
+
+<div class="player player-head">
+<strong>اللاعب</strong>
+<strong>الأهداف</strong>
+<strong>الصناعات</strong>
+<strong>التقييم /10</strong>
+<strong>نجم المباراة</strong>
+</div>
+
+<div id="playersList" class="empty">اختر مباراة أولاً</div>
+
+<button class="primary" id="saveButton">حفظ الإحصائيات والتقييمات</button>
+<div id="message" class="message"></div>
+</div>
+
+<div class="card">
+<h2>الإحصائيات العامة</h2>
+<div class="stats-grid">
+<div class="stat">
+<span>إجمالي الأهداف</span>
+<strong id="totalGoals">0</strong>
+</div>
+<div class="stat">
+<span>إجمالي الصناعات</span>
+<strong id="totalAssists">0</strong>
+</div>
+<div class="stat">
+<span>عدد التقييمات</span>
+<strong id="totalRatings">0</strong>
+</div>
+<div class="stat">
+<span>نجوم المباريات</span>
+<strong id="totalMOTM">0</strong>
+</div>
+</div>
+
+<h2 class="section-title">ترتيب الهدافين</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>الترتيب</th><th>اللاعب</th><th>الأهداف</th></tr>
+</thead>
+<tbody id="topScorers">
+<tr><td colspan="3">جاري التحميل...</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="section-title">ترتيب صناع اللعب</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>الترتيب</th><th>اللاعب</th><th>الصناعات</th></tr>
+</thead>
+<tbody id="topAssists">
+<tr><td colspan="3">جاري التحميل...</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="section-title">متوسط تقييم اللاعبين</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>اللاعب</th>
+<th>متوسط التقييم</th>
+<th>نجم المباراة</th>
+</tr>
+</thead>
+<tbody id="topRatings">
+<tr><td colspan="3">جاري التحميل...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const matchSelect=document.getElementById("matchSelect");
+const playersList=document.getElementById("playersList");
+const message=document.getElementById("message");
+
+let players=[];
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[char]));
+}
+
+async function checkAdmin(){
+ const {data:{session},error}=await db.auth.getSession();
+
+ if(error || !session){
+  location.href="admin-login.html";
+  return false;
+ }
+
+ const {data,error:roleError}=await db.from("admin_roles")
+ .select("role")
+ .eq("user_id",session.user.id)
+ .in("role",["general_manager","admin"]);
+
+ if(roleError || !data || data.length===0){
+  alert("ليس لديك صلاحية الدخول");
+  location.href="admin-login.html";
+  return false;
+ }
+
+ return true;
+}
+
+async function loadMatches(){
+ const {data,error}=await db.from("kh_matches")
+ .select("id,team_a_name,team_b_name,match_date")
+ .order("match_date",{ascending:false});
+
+ if(error){
+  matchSelect.innerHTML='<option value="">تعذر تحميل المباريات</option>';
+  message.textContent=error.message;
+  return;
+ }
+
+ matchSelect.innerHTML='<option value="">اختر المباراة</option>';
+
+ (data||[]).forEach(match=>{
+  const option=document.createElement("option");
+  option.value=match.id;
+  option.textContent=match.team_a_name+" × "+match.team_b_name+
+   (match.match_date?" — "+new Date(match.match_date).toLocaleDateString("ar-SA"):"");
+  matchSelect.appendChild(option);
+ });
+}
+
+async function loadPlayers(){
+ const {data,error}=await db.from("players")
+ .select("id,player_code,full_name,is_active")
+ .eq("is_active",true)
+ .order("player_code");
+
+ if(error){
+  playersList.textContent="تعذر تحميل اللاعبين: "+error.message;
+  return;
+ }
+
+ players=data||[];
+}
+
+function renderPlayers(saved){
+ if(players.length===0){
+  playersList.textContent="لا يوجد لاعبون نشطون.";
+  return;
+ }
+
+ playersList.innerHTML=players.map(player=>{
+  const item=saved[player.id]||{};
+  return `
+   <div class="player">
+    <div>
+     <div class="player-name">${escapeHTML(player.full_name)}</div>
+     <div class="player-code">العضوية: ${escapeHTML(player.player_code)}</div>
+    </div>
+    <input type="number" min="0" step="1" value="${item.goals??0}" data-field="goals" data-player="${player.id}" aria-label="الأهداف">
+    <input type="number" min="0" step="1" value="${item.assists??0}" data-field="assists" data-player="${player.id}" aria-label="الصناعات">
+    <input class="rating-field" type="number" min="0" max="10" step="0.1" placeholder="من 10" value="${item.rating??""}" data-field="rating" data-player="${player.id}" aria-label="التقييم">
+    <div class="motm">
+     <input type="checkbox" data-field="motm" data-player="${player.id}" ${item.man_of_the_match?"checked":""} aria-label="نجم المباراة">
+    </div>
+   </div>
+  `;
+ }).join("");
+
+ document.querySelectorAll('[data-field="motm"]').forEach(box=>{
+  box.addEventListener("change",()=>{
+   if(box.checked){
+    document.querySelectorAll('[data-field="motm"]').forEach(other=>{
+     if(other!==box)other.checked=false;
+    });
+   }
+  });
+ });
+}
+
+async function loadMatchStats(matchId){
+ message.textContent="";
+ playersList.textContent="جاري تحميل بيانات المباراة...";
+
+ const {data,error}=await db.from("kh_player_match_stats")
+ .select("player_id,goals,assists,rating,man_of_the_match")
+ .eq("match_id",matchId);
+
+ if(error){
+  playersList.textContent="تعذر تحميل التقييمات: "+error.message;
+  return;
+ }
+
+ const saved={};
+ (data||[]).forEach(row=>{
+  saved[row.player_id]=row;
+ });
+
+ renderPlayers(saved);
+}
+
+matchSelect.addEventListener("change",async()=>{
+ const id=matchSelect.value;
+ message.textContent="";
+
+ if(!id){
+  playersList.textContent="اختر مباراة أولاً";
+  document.getElementById("matchInfo").textContent="";
+  return;
+ }
+
+ document.getElementById("matchInfo").textContent=
+  matchSelect.options[matchSelect.selectedIndex].textContent;
+
+ await loadMatchStats(id);
+});
+
+document.getElementById("saveButton").addEventListener("click",async()=>{
+ const matchId=matchSelect.value;
+
+ if(!matchId){
+  message.textContent="اختر المباراة أولاً";
+  return;
+ }
+
+ const rows=[];
+ const motmBoxes=[...document.querySelectorAll('[data-field="motm"]')];
+ const motmCount=motmBoxes.filter(box=>box.checked).length;
+
+ if(motmCount>1){
+  message.textContent="يمكن اختيار نجم واحد فقط للمباراة";
+  return;
+ }
+
+ for(const player of players){
+  const getValue=field=>document.querySelector(
+   `[data-field="${field}"][data-player="${player.id}"]`
+  );
+
+  const goals=getValue("goals");
+  const assists=getValue("assists");
+  const rating=getValue("rating");
+  const motm=getValue("motm");
+
+  const g=Number(goals.value);
+  const a=Number(assists.value);
+  const r=rating.value.trim()===""?null:Number(rating.value);
+
+  if(!Number.isInteger(g)||g<0||!Number.isInteger(a)||a<0){
+   message.textContent="الأهداف والصناعات يجب أن تكون أرقامًا صحيحة غير سالبة";
+   return;
+  }
+
+  if(r!==null&&(!Number.isFinite(r)||r<0||r>10)){
+   message.textContent="التقييم يجب أن يكون بين 0 و10";
+   return;
+  }
+
+  rows.push({
+   match_id:matchId,
+   player_id:player.id,
+   goals:g,
+   assists:a,
+   rating:r,
+   man_of_the_match:motm.checked
+  });
+ }
+
+ const button=document.getElementById("saveButton");
+ button.disabled=true;
+ button.textContent="جاري الحفظ...";
+ message.textContent="";
+
+ const {error}=await db.from("kh_player_match_stats")
+ .upsert(rows,{onConflict:"match_id,player_id"});
+
+ button.disabled=false;
+ button.textContent="حفظ الإحصائيات والتقييمات";
+
+ if(error){
+  message.textContent="تعذر الحفظ: "+error.message;
+  return;
+ }
+
+ message.textContent="تم حفظ إحصائيات المباراة بنجاح";
+ await loadDashboardStats();
+});
+
+async function loadDashboardStats(){
+ const [statsResult,playersResult]=await Promise.all([
+  db.from("kh_player_match_stats")
+   .select("player_id,goals,assists,rating,man_of_the_match"),
+  db.from("players").select("id,full_name")
+ ]);
+
+ if(statsResult.error||playersResult.error){
+  document.getElementById("topScorers").innerHTML=
+   '<tr><td colspan="3">تعذر تحميل الإحصائيات</td></tr>';
+  return;
+ }
+
+ const stats=statsResult.data||[];
+ const allPlayers=playersResult.data||[];
+
+ const map={};
+
+ allPlayers.forEach(player=>{
+  map[player.id]={
+   name:player.full_name,
+   goals:0,
+   assists:0,
+   ratings:[],
+   motm:0
+  };
+ });
+
+ let totalGoals=0,totalAssists=0,totalRatings=0,totalMOTM=0;
+
+ stats.forEach(row=>{
+  const p=map[row.player_id];
+  if(!p)return;
+
+  const goals=Number(row.goals)||0;
+  const assists=Number(row.assists)||0;
+
+  p.goals+=goals;
+  p.assists+=assists;
+  totalGoals+=goals;
+  totalAssists+=assists;
+
+  if(row.rating!==null&&row.rating!==undefined){
+   p.ratings.push(Number(row.rating));
+   totalRatings++;
+  }
+
+  if(row.man_of_the_match){
+   p.motm++;
+   totalMOTM++;
+  }
+ });
+
+ document.getElementById("totalGoals").textContent=totalGoals;
+ document.getElementById("totalAssists").textContent=totalAssists;
+ document.getElementById("totalRatings").textContent=totalRatings;
+ document.getElementById("totalMOTM").textContent=totalMOTM;
+
+ const list=Object.values(map);
+
+ function makeRows(items,valueKey,label){
+  const filtered=items.filter(p=>p[valueKey]>0)
+   .sort((a,b)=>b[valueKey]-a[valueKey]);
+
+  if(!filtered.length)return `<tr><td colspan="3">لا توجد بيانات حتى الآن</td></tr>`;
+
+  return filtered.slice(0,10).map((p,i)=>`
+   <tr>
+    <td>${i+1}</td>
+    <td>${escapeHTML(p.name)}</td>
+    <td>${p[valueKey]} ${label}</td>
+   </tr>
+  `).join("");
+ }
+
+ document.getElementById("topScorers").innerHTML=
+  makeRows(list,"goals","");
+
+ document.getElementById("topAssists").innerHTML=
+  makeRows(list,"assists","");
+
+ const rated=list.filter(p=>p.ratings.length>0)
+  .sort((a,b)=>{
+   const avgA=a.ratings.reduce((x,y)=>x+y,0)/a.ratings.length;
+   const avgB=b.ratings.reduce((x,y)=>x+y,0)/b.ratings.length;
+   return avgB-avgA;
+  });
+
+ document.getElementById("topRatings").innerHTML=rated.length?
+  rated.slice(0,10).map(p=>{
+   const avg=p.ratings.reduce((x,y)=>x+y,0)/p.ratings.length;
+   return `
+    <tr>
+     <td>${escapeHTML(p.name)}</td>
+     <td>${avg.toFixed(1)} / 10</td>
+     <td>${p.motm}</td>
+    </tr>
+   `;
+  }).join("")
+  :'<tr><td colspan="3">لا توجد تقييمات حتى الآن</td></tr>';
+}
+
+(async()=>{
+ const allowed=await checkAdmin();
+ if(!allowed)return;
+
+ await loadMatches();
+ await loadPlayers();
+ await loadDashboardStats();
+})();
+</script>
+</body>
+</html>
