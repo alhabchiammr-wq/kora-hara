@@ -100,14 +100,14 @@
         if (error) throw error;
 
         const { data: roles, error: roleError } = await supabase
-          .from("admin_roles")
-          .select("role")
-          .eq("user_id", data.user.id)
-          .eq("role", "general_manager");
+  .from("admin_roles")
+  .select("role")
+ .eq("user_id",session.user.id)
+.in("role",["general_manager","admin"]);
 
         if (roleError) throw roleError;
 
-        if (!roles || roles.length === 0) {
+      if (!roles || roles.length === 0) {
           await supabase.auth.signOut();
           throw new Error("هذا الحساب ليس لديه صلاحية المدير العام.");
         }
