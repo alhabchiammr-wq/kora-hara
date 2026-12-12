@@ -1,0 +1,63 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل الدخول | KORA HARA</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;display:grid;place-items:center;
+background:#080d0b;color:white;font-family:Arial,sans-serif;padding:20px
+}
+.login{
+width:100%;max-width:400px;padding:35px;
+background:#111b15;border:1px solid #244d38;border-radius:18px
+}
+h1{text-align:center;color:#31d17c;margin-bottom:8px}
+p{text-align:center;color:#b7c7bd}
+label{display:block;margin:20px 0 8px}
+input{
+width:100%;padding:14px;border-radius:9px;
+border:1px solid #526657;background:#080d0b;color:white;font-size:16px
+}
+button{
+width:100%;margin-top:24px;padding:14px;border:0;
+border-radius:9px;background:#31d17c;color:#07110b;
+font-size:17px;font-weight:bold;cursor:pointer
+}
+.back{display:block;text-align:center;margin-top:20px;color:#31d17c;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="login">
+<h1>KORA HARA</h1>
+<p>بوابة الدخول الموحدة</p>
+
+<form id="loginForm">
+<label for="identity">البريد الإلكتروني أو رقم العضوية</label>
+<input id="identity" required autocomplete="username"
+placeholder="أدخل بيانات الدخول">
+
+<label for="password">كلمة المرور</label>
+<input id="password" type="password" required
+autocomplete="current-password" placeholder="كلمة المرور">
+
+<button type="submit">تسجيل الدخول</button>
+</form>
+
+<p id="message"></p>
+<a class="back" href="index.html">العودة للرئيسية</a>
+</main>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit",e=>{
+e.preventDefault();
+document.getElementById("message").textContent=
+"سيتم تفعيل تسجيل الدخول بعد تجهيز نظام الحسابات.";
+});
+</script>
+</body>
+</html>
+```
