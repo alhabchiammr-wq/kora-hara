@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ترتيب اللاعبين | KORA HARA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#080d0a;color:white;font-family:Arial,sans-serif}
+.container{max-width:950px;margin:auto}
+header{text-align:center;background:#151b18;border:1px solid #244d38;border-radius:16px;padding:25px}
+h1{color:#39d353}
+.subtitle{color:#aaa}
+.back{color:#39d353;text-decoration:none;font-weight:bold;display:inline-block;margin:20px 0}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.card{background:#151b18;border:1px solid #244d38;border-radius:12px;padding:20px;text-align:center}
+.label{color:#aaa;margin-bottom:10px}
+.value{font-size:25px;color:#39d353;font-weight:bold}
+.tablebox{overflow-x:auto;background:#151b18;border:1px solid #244d38;border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:15px 12px;text-align:center;border-bottom:1px solid #294334}
+th{color:#39d353}
+.name{text-align:right;font-weight:bold}
+.rank{font-size:20px;font-weight:bold;color:#39d353}
+.rating{color:#39d353;font-weight:bold;font-size:18px}
+.playerlink{color:white;text-decoration:none}
+.playerlink:hover{color:#39d353}
+#status{color:#aaa;text-align:center;padding:20px}
+footer{text-align:center;color:#777;margin-top:35px}
+@media(max-width:600px){body{padding:12px}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<a class="back" href="index.html">← الرئيسية</a>
+
+<header>
+<h1>🏆 ترتيب لاعبي KORA HARA</h1>
+<p class="subtitle">ترتيب اللاعبين حسب متوسط تقييم المباريات</p>
+</header>
+
+<div class="summary">
+<div class="card">
+<div class="label">عدد اللاعبين المقيمين</div>
+<div class="value" id="playersCount">-</div>
+</div>
+<div class="card">
+<div class="label">إجمالي الأهداف</div>
+<div class="value" id="totalGoals">-</div>
+</div>
+<div class="card">
+<div class="label">إجمالي الصناعات</div>
+<div class="value" id="totalAssists">-</div>
+</div>
+</div>
+
+<h2>⭐ أفضل اللاعبين تقييمًا</h2>
+
+<div class="tablebox">
+<table>
+<thead>
+<tr>
+<th>المركز</th>
+<th>اللاعب</th>
+<th>التقييم</th>
+<th>المباريات المقيمة</th>
+<th>الأهداف</th>
+<th>الصناعات</th>
+<th>رجل المباراة</th>
+</tr>
+</thead>
+<tbody id="ranking">
+<tr><td colspan="7">جارٍ تحميل الترتيب...</td></tr>
+</tbody>
+</table>
+</div>
+
+<p id="status"></p>
+<footer>KORA HARA © 2026 - 2027</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+const db=window.supabase.createClient(URL,KEY);
+
+const el=id=>document.getElementById(id);
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+async function loadRanking(){
+
+const {data:players,error:pError}=await db
+.from("players")
+.select("id,full_name,is_active")
+.eq("is_active",true);
+
+if(pError){
+el("status").textContent="تعذر تحميل اللاعبين: "+pError.message;
+return;
+}
+
+const {data:stats,error:sError}=await db
+.from("kh_player_match_stats")
+.select("player_id,goals,assists,rating,man_of_the_match");
+
+if(sError){
+el("status").textContent="تعذر تحميل الإحصائيات: "+sError.message;
+return;
+}
+
+const list=(players||[]).map(player=>{
+const rows=(stats||[]).filter(s=>String(s.player_id)===String(player.id));
+const rated=rows.filter(s=>s.rating!==null&&s.rating!==undefined);
+
+const average=rated.length
+? rated.reduce((sum,s)=>sum+Number(s.rating),0)/rated.length
+:null;
+
+return {
+id:player.id,
+name:player.full_name,
+matches:rated.length,
+rating:average,
+goals:rows.reduce((sum,s)=>sum+(s.goals||0),0),
+assists:rows.reduce((sum,s)=>sum+(s.assists||0),0),
+motm:rows.filter(s=>s.man_of_the_match).length
+};
+}).filter(p=>p.matches>0);
+
+list.sort((a,b)=>b.rating-a.rating);
+
+el("playersCount").textContent=list.length;
+el("totalGoals").textContent=list.reduce((s,p)=>s+p.goals,0);
+el("totalAssists").textContent=list.reduce((s,p)=>s+p.assists,0);
+
+if(!list.length){
+el("ranking").innerHTML=
+'<tr><td colspan="7">لا توجد تقييمات مسجلة حتى الآن.</td></tr>';
+return;
+}
+
+el("ranking").innerHTML=list.map((p,i)=>`
+<tr>
+<td class="rank">${i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1}</td>
+<td class="name">
+<a class="playerlink" href="player.html?name=${encodeURIComponent(p.name)}">
+${escapeHTML(p.name)}
+</a>
+</td>
+<td class="rating">${p.rating.toFixed(2)}</td>
+<td>${p.matches}</td>
+<td>${p.goals}</td>
+<td>${p.assists}</td>
+<td>${p.motm}</td>
+</tr>
+`).join("");
+
+el("status").textContent="يتم تحديث الترتيب تلقائيًا من نتائج المباريات المسجلة.";
+}
+
+loadRanking();
+</script>
+</body>
+</html>
