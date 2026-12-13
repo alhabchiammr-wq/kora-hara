@@ -122,7 +122,9 @@ const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const el=id=>document.getElementById(id);
 
-const name=new URLSearchParams(location.search).get("name")||"بدر الشدوخي";
+const params=new URLSearchParams(location.search);
+const playerId=params.get("id");
+const playerName=params.get("name");
 
 function escapeHTML(value){
   return String(value).replace(/[&<>"']/g,c=>({
@@ -136,13 +138,21 @@ function showError(message){
 }
 
 async function loadPlayer(){
-  el("playerName").textContent=name;
 
-  const {data:player,error}=await db
+  let query=db
     .from("players")
-    .select("id,full_name,position,shirt_number,birth_year,height_cm")
-    .eq("full_name",name)
-    .maybeSingle();
+    .select("id,full_name,position,shirt_number,birth_year,height_cm");
+
+  if(playerId){
+    query=query.eq("id",playerId);
+  }else if(playerName){
+    query=query.eq("full_name",playerName);
+  }else{
+    showError("لم يتم تحديد اللاعب.");
+    return;
+  }
+
+  const {data:player,error}=await query.maybeSingle();
 
   if(error){
     showError("تعذر تحميل بيانات اللاعب: "+error.message);
@@ -150,7 +160,7 @@ async function loadPlayer(){
   }
 
   if(!player){
-    showError("لم يتم العثور على اللاعب في قاعدة البيانات.");
+    showError("لم يتم العثور على اللاعب.");
     return;
   }
 
@@ -169,6 +179,7 @@ async function loadPlayer(){
 }
 
 async function loadStats(playerId){
+
   const {data:stats,error}=await db
     .from("kh_player_match_stats")
     .select("match_id,goals,assists,rating,man_of_the_match")
@@ -180,8 +191,9 @@ async function loadStats(playerId){
   }
 
   const rows=stats||[];
-  const goals=rows.reduce((s,r)=>s+(r.goals||0),0);
-  const assists=rows.reduce((s,r)=>s+(r.assists||0),0);
+
+  const goals=rows.reduce((s,r)=>s+Number(r.goals||0),0);
+  const assists=rows.reduce((s,r)=>s+Number(r.assists||0),0);
   const motm=rows.filter(r=>r.man_of_the_match).length;
   const rated=rows.filter(r=>r.rating!==null&&r.rating!==undefined);
 
@@ -202,7 +214,13 @@ async function loadStats(playerId){
     return;
   }
 
-  const ids=[...new Set(rows.map(r=>r.match_id))];
+  const ids=[...new Set(rows.map(r=>r.match_id).filter(Boolean))];
+
+  if(!ids.length){
+    el("history").innerHTML=
+      '<tr><td colspan="5">لا توجد مباريات مرتبطة.</td></tr>';
+    return;
+  }
 
   const {data:matches,error:matchError}=await db
     .from("kh_matches")
@@ -225,17 +243,21 @@ async function loadStats(playerId){
 
   el("history").innerHTML=sorted.map(r=>{
     const m=matchMap[r.match_id];
+
     const matchName=m
-      ?m.team_a_name+" × "+m.team_b_name:"مباراة";
+      ?(m.team_a_name||"الفريق الأول")+" × "+(m.team_b_name||"الفريق الثاني")
+      :"مباراة";
+
     const date=m?.match_date
       ?new Date(m.match_date).toLocaleDateString("ar-SA"):"-";
+
     const rating=r.rating==null?"-":Number(r.rating).toFixed(1);
 
     return `<tr>
       <td>${escapeHTML(matchName)}</td>
       <td>${escapeHTML(date)}</td>
-      <td>${r.goals??0}</td>
-      <td>${r.assists??0}</td>
+      <td>${Number(r.goals||0)}</td>
+      <td>${Number(r.assists||0)}</td>
       <td class="rating">${rating}</td>
     </tr>`;
   }).join("");
