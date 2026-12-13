@@ -6,52 +6,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KORA HARA | المباريات</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 25px;
-  font-family: Arial, sans-serif;
-  background: #080d0a;
-  color: white;
-}
-.container { max-width: 900px; margin: auto; }
-.back {
-  color: #39d353;
-  text-decoration: none;
-  font-weight: bold;
-}
-header { text-align: center; margin: 35px 0; }
-header h1 { color: #39d353; font-size: 32px; }
-.card {
-  background: #151b18;
-  border: 1px solid #244d38;
-  border-radius: 16px;
-  padding: 25px;
-  margin-bottom: 20px;
-  text-align: center;
-}
-.status { color: #39d353; font-weight: bold; }
-.teams {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  gap: 15px;
-  margin: 25px 0;
-  font-size: 20px;
-  font-weight: bold;
-}
-.vs { color: #39d353; }
-.info { color: #aaa; line-height: 2; }
-footer { text-align: center; color: #777; margin-top: 45px; }
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#080d0a;color:#fff}
+.container{max-width:900px;margin:auto}
+nav{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:20px 0 30px}
+nav a,.back{color:#39d353;text-decoration:none;font-weight:bold}
+header{text-align:center;margin:30px 0}
+header h1{color:#39d353;font-size:32px}
+.card{background:#151b18;border:1px solid #244d38;border-radius:16px;padding:22px;margin-bottom:20px}
+.status{color:#39d353;font-weight:bold}
+.teams{display:flex;justify-content:space-around;align-items:center;gap:15px;margin:22px 0;font-size:20px;font-weight:bold}
+.team{background:#173b25;padding:18px;border-radius:14px;flex:1;text-align:center}
+.team:last-child{background:#252b27}
+.vs{color:#39d353}
+.info{color:#aaa;line-height:1.9}
+.vote-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+button{border:0;border-radius:9px;padding:13px 20px;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.yes{background:#39d353;color:#07110b;flex:1}
+.no{background:#343d37;color:#fff;flex:1}
+.message{padding:12px;border-radius:9px;background:#101713;color:#b9c9bd;margin-top:12px;line-height:1.7}
+.confirmed{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.name-chip{background:#173b25;border:1px solid #28633d;padding:8px 12px;border-radius:20px;font-size:14px}
+.match-row{padding:14px 0;border-bottom:1px solid #29372e}
+.match-row:last-child{border-bottom:0}
+.match-date{color:#aaa;font-size:13px;margin-bottom:8px}
+.match-score{color:#39d353;font-weight:bold;margin:0 8px}
+.empty{color:#aaa;text-align:center;padding:14px}
+footer{text-align:center;color:#777;margin:35px 0 10px}
+@media(max-width:520px){body{padding:12px}.teams{font-size:15px}.card{padding:16px}}
 </style>
 </head>
 <body>
 <div class="container">
-  <nav style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:25px 0;">
-  <a href="index.html#home" style="color:#39d353;text-decoration:none;">الرئيسية</a>
-  <a href="index.html#players" style="color:#39d353;text-decoration:none;">اللاعبون</a>
-  <a href="matches.html" style="color:#39d353;text-decoration:none;">المباريات</a>
-  <a href="index.html#stats" style="color:#39d353;text-decoration:none;">الإحصائيات</a>
+
+<nav>
+<a href="index.html#home">الرئيسية</a>
+<a href="index.html#players">اللاعبون</a>
+<a href="matches.html">المباريات</a>
+<a href="index.html#stats">الإحصائيات</a>
 </nav>
 
 <a class="back" href="index.html">← العودة للرئيسية</a>
@@ -62,36 +55,257 @@ footer { text-align: center; color: #777; margin-top: 45px; }
 <p class="info">كل مباراة تصنع حكاية جديدة ⚽</p>
 </header>
 
+<section class="card">
+<p class="status">🟢 المباراة القادمة</p>
+<div id="upcomingContent" class="empty">جاري تحميل المباراة...</div>
+</section>
 
-<div class="card">
-  <p class="status">🟢 المباراة القادمة</p>
-
-  <div class="teams">
-    <div style="background:#173b25;padding:20px;border-radius:14px;flex:1;">
-      <h2 style="color:#39d353;">الفريق الأول</h2>
-      <p>بانتظار التشكيلة</p>
-    </div>
-
-    <div class="vs">VS</div>
-
-    <div style="background:#252b27;padding:20px;border-radius:14px;flex:1;">
-      <h2>الفريق الثاني</h2>
-      <p>بانتظار التشكيلة</p>
-    </div>
-  </div>
-
-  <p class="info">📅 التاريخ: لم يحدد بعد</p>
-  <p class="info">🕒 الوقت: لم يحدد بعد</p>
-  <p class="info">📍 الملعب: لم يحدد بعد</p>
-</div>
-
-
-<div class="card">
+<section class="card">
 <h2>المباريات السابقة</h2>
-<p class="info">لا توجد مباريات مسجلة حتى الآن.</p>
-</div>
+<div id="previousMatches" class="empty">جاري تحميل المباريات...</div>
+</section>
 
 <footer>KORA HARA © 2026 - 2027</footer>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const upcomingContent=document.getElementById("upcomingContent");
+const previousMatches=document.getElementById("previousMatches");
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function formatDate(value){
+ if(!value)return "لم يحدد الموعد";
+ return new Date(value).toLocaleString("ar-SA",{
+  dateStyle:"full",timeStyle:"short"
+ });
+}
+
+function matchCard(match){
+ return `
+ <div class="match-row">
+  <div class="match-date">${esc(formatDate(match.match_date))} · ${esc(match.venue||"الملعب لم يحدد")}</div>
+  <div>
+   <strong>${esc(match.team_a_name)}</strong>
+   <span class="match-score">${match.goals_a??0} - ${match.goals_b??0}</span>
+   <strong>${esc(match.team_b_name)}</strong>
+  </div>
+ </div>`;
+}
+
+async function loadConfirmed(matchId){
+ const {data:votes,error}=await db
+  .from("kh_match_attendance_votes")
+  .select("player_id")
+  .eq("match_id",matchId)
+  .eq("response","attending");
+
+ if(error)throw error;
+
+ const ids=[...new Set((votes||[]).map(v=>v.player_id))];
+ if(!ids.length)return [];
+
+ const {data:players,error:playersError}=await db
+  .from("players")
+  .select("id,full_name")
+  .in("id",ids)
+  .order("full_name");
+
+ if(playersError)throw playersError;
+ return players||[];
+}
+
+async function setupVote(matchId){
+
+ const voteBox=document.getElementById("voteBox");
+ const countBox=document.getElementById("confirmedCount");
+ const namesBox=document.getElementById("confirmedNames");
+
+ try{
+  const confirmed=await loadConfirmed(matchId);
+
+  countBox.textContent=confirmed.length;
+
+  namesBox.innerHTML=confirmed.length
+   ?confirmed.map(p=>`<span class="name-chip">${esc(p.full_name)}</span>`).join("")
+   :'<span class="info">لم يؤكد أحد حضوره حتى الآن.</span>';
+
+ }catch(error){
+  console.error(error);
+  namesBox.textContent="تعذر تحميل قائمة المؤكدين.";
+ }
+
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+
+ if(sessionError){
+  voteBox.innerHTML='<div class="message">تعذر التحقق من تسجيل الدخول.</div>';
+  return;
+ }
+
+ if(!session){
+  voteBox.innerHTML=`
+   <div class="message">
+    التصويت متاح للاعبين بعد تسجيل الدخول بحساب اللاعب.
+    <br>
+    <a href="login.html" style="color:#39d353">الانتقال إلى تسجيل الدخول</a>
+   </div>`;
+  return;
+ }
+
+ const {data:playerId,error:playerError}=await db.rpc("kh_my_player_id");
+
+ if(playerError||!playerId){
+  voteBox.innerHTML=`
+   <div class="message">
+    هذا الحساب غير مرتبط بملف لاعب.
+    اطلب من الإدارة ربط حسابك قبل التصويت.
+   </div>`;
+  return;
+ }
+
+ const {data:existing,error:voteError}=await db
+  .from("kh_match_attendance_votes")
+  .select("response,created_at")
+  .eq("match_id",matchId)
+  .eq("player_id",playerId)
+  .maybeSingle();
+
+ if(voteError){
+  voteBox.innerHTML='<div class="message">تعذر التحقق من تصويتك: '+esc(voteError.message)+'</div>';
+  return;
+ }
+
+ if(existing){
+  const label=existing.response==="attending"?"بحضر":"ما بحضر";
+
+  voteBox.innerHTML=`
+   <div class="message">
+    تم تسجيل تصويتك: <strong>${label}</strong>.
+    <br>
+    لا يمكنك تغييره بنفسك؛ تواصل مع أحد الإداريين إذا احتجت تعديله.
+   </div>`;
+  return;
+ }
+
+ voteBox.innerHTML=`
+  <p class="info">أكد اختيارك للمباراة. بعد الإرسال لا يمكنك تعديل التصويت بنفسك.</p>
+  <div class="vote-actions">
+   <button class="yes" id="voteYes">بحضر</button>
+   <button class="no" id="voteNo">ما بحضر</button>
+  </div>
+  <div class="message" id="voteMessage">اختر إجابتك مرة واحدة فقط.</div>`;
+
+ async function submitVote(response){
+
+  const buttons=[
+   document.getElementById("voteYes"),
+   document.getElementById("voteNo")
+  ];
+
+  buttons.forEach(b=>b.disabled=true);
+
+  const msg=document.getElementById("voteMessage");
+  msg.textContent="جاري تسجيل التصويت...";
+
+  const {error}=await db
+   .from("kh_match_attendance_votes")
+   .insert({
+    match_id:matchId,
+    player_id:playerId,
+    response:response,
+    created_by:session.user.id
+   });
+
+  if(error){
+   msg.textContent=error.code==="23505"
+    ?"سبق تسجيل تصويتك. لا يمكن التصويت مرة أخرى."
+    :"تعذر تسجيل التصويت: "+error.message;
+
+   buttons.forEach(b=>b.disabled=false);
+   return;
+  }
+
+  await setupVote(matchId);
+ }
+
+ document.getElementById("voteYes").addEventListener("click",()=>submitVote("attending"));
+ document.getElementById("voteNo").addEventListener("click",()=>submitVote("not_attending"));
+}
+
+async function loadPage(){
+
+ const now=new Date().toISOString();
+
+ const {data:upcoming,error:upcomingError}=await db
+  .from("kh_matches")
+  .select("id,match_date,team_a_name,team_b_name,venue,status")
+  .eq("status","scheduled")
+  .gte("match_date",now)
+  .order("match_date",{ascending:true})
+  .limit(1)
+  .maybeSingle();
+
+ if(upcomingError){
+
+  upcomingContent.textContent="تعذر تحميل المباراة: "+upcomingError.message;
+
+ }else if(!upcoming){
+
+  upcomingContent.innerHTML='<p class="empty">لا توجد مباراة قادمة مسجلة حاليًا.</p>';
+
+ }else{
+
+  upcomingContent.innerHTML=`
+   <div class="teams">
+    <div class="team"><h3>${esc(upcoming.team_a_name)}</h3></div>
+    <div class="vs">VS</div>
+    <div class="team"><h3>${esc(upcoming.team_b_name)}</h3></div>
+   </div>
+
+   <p class="info">📅 ${esc(formatDate(upcoming.match_date))}</p>
+   <p class="info">📍 ${esc(upcoming.venue||"الملعب لم يحدد")}</p>
+
+   <div class="message">
+    <strong>المؤكدون بالحضور: <span id="confirmedCount">0</span></strong>
+    <div class="confirmed" id="confirmedNames"></div>
+   </div>
+
+   <div id="voteBox"></div>`;
+
+  await setupVote(upcoming.id);
+ }
+
+ const {data:previous,error:previousError}=await db
+  .from("kh_matches")
+  .select("id,match_date,team_a_name,team_b_name,goals_a,goals_b,venue,status")
+  .eq("status","completed")
+  .order("match_date",{ascending:false});
+
+ if(previousError){
+
+  previousMatches.textContent="تعذر تحميل المباريات السابقة: "+previousError.message;
+
+ }else if(!previous||!previous.length){
+
+  previousMatches.innerHTML='<p class="empty">لا توجد مباريات سابقة مسجلة.</p>';
+
+ }else{
+
+  previousMatches.innerHTML=previous.map(matchCard).join("");
+ }
+}
+
+loadPage();
+</script>
 </body>
 </html>
