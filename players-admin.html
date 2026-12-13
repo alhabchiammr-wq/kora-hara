@@ -25,7 +25,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 #status{color:#b9c9bd}
-#formStatus{color:#75d58b;min-height:20px}
+#formStatus,#addStatus{color:#75d58b;min-height:20px}
 @media(max-width:600px){.grid{grid-template-columns:1fr}body{padding:12px}th,td{padding:9px;font-size:13px}}
 </style>
 </head>
@@ -36,6 +36,44 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </header>
 
 <main>
+
+<div class="panel">
+<h2>إضافة لاعب جديد</h2>
+<p style="color:#b9c9bd">أضف اللاعب إلى قائمة الفريق، ويمكنك إنشاء حساب دخوله لاحقًا.</p>
+
+<form id="addForm">
+<div class="grid">
+<div>
+<label for="newCode">كود العضوية</label>
+<input id="newCode" readonly placeholder="سيتم توليده تلقائيًا">
+</div>
+<div>
+<label for="newName">اسم اللاعب</label>
+<input id="newName" required maxlength="100" placeholder="الاسم الكامل">
+</div>
+<div>
+<label for="newPosition">المركز</label>
+<input id="newPosition" maxlength="50" placeholder="مثال: وسط">
+</div>
+<div>
+<label for="newShirt">رقم القميص</label>
+<input id="newShirt" type="number" min="0" max="999" placeholder="اختياري">
+</div>
+<div>
+<label for="newBirth">سنة الميلاد</label>
+<input id="newBirth" type="number" min="1900" max="2100" placeholder="اختياري">
+</div>
+<div>
+<label for="newHeight">الطول بالسنتيمتر</label>
+<input id="newHeight" type="number" min="50" max="250" step="0.5" placeholder="اختياري">
+</div>
+</div>
+
+<p id="addStatus"></p>
+<button id="addBtn" type="submit">إضافة اللاعب</button>
+</form>
+</div>
+
 <h2>قائمة اللاعبين</h2>
 <input id="search" placeholder="ابحث باسم اللاعب أو رقم العضوية">
 <p id="status">جارٍ تحميل اللاعبين...</p>
@@ -62,24 +100,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="grid">
 <div>
 <label for="birthYear">سنة الميلاد</label>
-<input id="birthYear" type="number" min="1900" max="2100" placeholder="مثال: 2008">
+<input id="birthYear" type="number" min="1900" max="2100">
 </div>
-
 <div>
 <label for="height">الطول بالسنتيمتر</label>
-<input id="height" type="number" min="50" max="250" step="0.5" placeholder="مثال: 172">
+<input id="height" type="number" min="50" max="250" step="0.5">
 </div>
-
 <div>
 <label for="position">المركز</label>
-<input id="position" maxlength="50" placeholder="مثال: وسط">
+<input id="position" maxlength="50">
 </div>
-
 <div>
 <label for="shirtNumber">رقم القميص</label>
-<input id="shirtNumber" type="number" min="0" max="999" placeholder="رقم القميص">
+<input id="shirtNumber" type="number" min="0" max="999">
 </div>
-
 <div>
 <label for="active">حالة اللاعب</label>
 <select id="active">
@@ -115,6 +149,11 @@ const panel=document.getElementById("editPanel");
 const form=document.getElementById("editForm");
 const formStatus=document.getElementById("formStatus");
 const saveBtn=document.getElementById("saveBtn");
+
+const addForm=document.getElementById("addForm");
+const addStatus=document.getElementById("addStatus");
+const addBtn=document.getElementById("addBtn");
+const newCode=document.getElementById("newCode");
 
 let allPlayers=[];
 let selectedPlayer=null;
@@ -156,6 +195,18 @@ return;
 allPlayers=data||[];
 render(allPlayers);
 status.textContent="عدد اللاعبين: "+allPlayers.length;
+generateNextCode();
+}
+
+function generateNextCode(){
+let highest=0;
+
+allPlayers.forEach(player=>{
+const match=String(player.player_code||"").match(/^KH-(\d{3})$/i);
+if(match)highest=Math.max(highest,Number(match[1]));
+});
+
+newCode.value="KH-"+String(highest+1).padStart(3,"0");
 }
 
 function render(players){
@@ -185,8 +236,74 @@ tbody.appendChild(tr);
 });
 }
 
+addForm.addEventListener("submit",async event=>{
+event.preventDefault();
+
+if(!await checkAdmin())return;
+
+const code=newCode.value.trim().toUpperCase();
+const full_name=document.getElementById("newName").value.trim();
+const position=document.getElementById("newPosition").value.trim()||null;
+
+const shirtRaw=document.getElementById("newShirt").value.trim();
+const birthRaw=document.getElementById("newBirth").value.trim();
+const heightRaw=document.getElementById("newHeight").value.trim();
+
+const shirt_number=shirtRaw?Number(shirtRaw):null;
+const birth_year=birthRaw?Number(birthRaw):null;
+const height_cm=heightRaw?Number(heightRaw):null;
+
+if(!full_name){
+addStatus.textContent="اكتب اسم اللاعب.";
+return;
+}
+
+if(shirt_number!==null&&(!Number.isInteger(shirt_number)||shirt_number<0||shirt_number>999)){
+addStatus.textContent="رقم القميص غير صحيح.";
+return;
+}
+
+if(birth_year!==null&&(!Number.isInteger(birth_year)||birth_year<1900||birth_year>2100)){
+addStatus.textContent="سنة الميلاد غير صحيحة.";
+return;
+}
+
+if(height_cm!==null&&(!Number.isFinite(height_cm)||height_cm<50||height_cm>250)){
+addStatus.textContent="الطول غير صحيح.";
+return;
+}
+
+addBtn.disabled=true;
+addStatus.textContent="جارٍ إضافة اللاعب...";
+
+const {error}=await supabase.from("players").insert({
+player_code:code,
+full_name,
+position,
+shirt_number,
+birth_year,
+height_cm,
+is_active:true
+});
+
+addBtn.disabled=false;
+
+if(error){
+addStatus.textContent=error.code==="23505"
+?"كود العضوية مستخدم من قبل."
+:"تعذرت الإضافة: "+error.message;
+return;
+}
+
+addStatus.textContent="تمت إضافة اللاعب بنجاح. كود العضوية: "+code;
+addForm.reset();
+
+await loadPlayers();
+});
+
 function openEditor(player){
 selectedPlayer=player;
+
 document.getElementById("selectedName").textContent=
 "اللاعب: "+player.full_name+" | العضوية: "+(player.player_code??"-");
 
@@ -208,7 +325,6 @@ selectedPlayer=null;
 
 form.addEventListener("submit",async event=>{
 event.preventDefault();
-
 if(!selectedPlayer)return;
 
 const birthValue=document.getElementById("birthYear").value.trim();
