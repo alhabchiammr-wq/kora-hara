@@ -7,182 +7,182 @@
 <title>KORA HARA</title>
 
 <style>
-* { box-sizing: border-box; }
+*{box-sizing:border-box}
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #080d0b;
-  color: white;
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#080d0b;
+  color:white;
 }
 
-header {
-  padding: 25px 8%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #1d3026;
-  flex-wrap: wrap;
-  gap: 15px;
+header{
+  padding:25px 8%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #1d3026;
+  flex-wrap:wrap;
+  gap:15px;
 }
 
-.logo {
-  color: #31d17c;
-  font-size: 25px;
-  font-weight: bold;
+.logo{
+  color:#31d17c;
+  font-size:25px;
+  font-weight:bold;
 }
 
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
 }
 
-nav a {
-  color: white;
-  text-decoration: none;
-  margin: 0 5px;
-  transition: 0.3s;
+nav a{
+  color:white;
+  text-decoration:none;
+  margin:0 5px;
+  transition:.3s;
 }
 
-nav a:hover { color: #31d17c; }
+nav a:hover{color:#31d17c}
 
-.hero {
-  padding: 85px 8%;
-  background: linear-gradient(120deg,#102c1d,#080d0b);
+.hero{
+  padding:85px 8%;
+  background:linear-gradient(120deg,#102c1d,#080d0b);
 }
 
-.hero h1 { font-size: 52px; margin: 0; }
-.hero h1 span { color: #31d17c; }
+.hero h1{font-size:52px;margin:0}
+.hero h1 span{color:#31d17c}
 
-.hero p {
-  color: #b7c7bd;
-  font-size: 18px;
+.hero p{
+  color:#b7c7bd;
+  font-size:18px;
 }
 
-.section { padding: 35px 8%; }
+.section{padding:35px 8%}
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
-  gap: 18px;
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:18px;
 }
 
-.card {
-  background: #111b15;
-  border: 1px solid #24392c;
-  border-radius: 14px;
-  padding: 24px;
+.card{
+  background:#111b15;
+  border:1px solid #24392c;
+  border-radius:14px;
+  padding:24px;
 }
 
-.card h2 { color: #31d17c; }
+.card h2{color:#31d17c}
 
-.players-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 15px;
-  margin-top: 25px;
+.players-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  margin-top:25px;
 }
 
-.player-card {
-  background: #151b18;
-  border: 1px solid #244d38;
-  border-radius: 12px;
-  padding: 20px;
-  text-align: center;
-  color: white;
-  font-weight: bold;
-  text-decoration: none;
-  display: block;
-  transition: 0.3s;
+.player-card{
+  background:#151b18;
+  border:1px solid #244d38;
+  border-radius:12px;
+  padding:20px;
+  text-align:center;
+  color:white;
+  font-weight:bold;
+  text-decoration:none;
+  display:block;
+  transition:.3s;
 }
 
-.player-card:hover {
-  border-color: #39d353;
-  transform: translateY(-4px);
+.player-card:hover{
+  border-color:#39d353;
+  transform:translateY(-4px);
 }
 
-.ranking-card {
-  background: linear-gradient(120deg,#123b27,#111b15);
-  border: 1px solid #31d17c;
-  border-radius: 14px;
-  padding: 25px;
-  margin-top: 25px;
-  text-align: center;
+.ranking-card{
+  background:linear-gradient(120deg,#123b27,#111b15);
+  border:1px solid #31d17c;
+  border-radius:14px;
+  padding:25px;
+  margin-top:25px;
+  text-align:center;
 }
 
-.ranking-card h2 { color: #31d17c; }
+.ranking-card h2{color:#31d17c}
 
-.ranking-button {
-  display: inline-block;
-  background: #31d17c;
-  color: #07110b;
-  text-decoration: none;
-  padding: 13px 28px;
-  border-radius: 9px;
-  font-weight: bold;
-  margin-top: 10px;
-  transition: 0.3s;
+.ranking-button{
+  display:inline-block;
+  background:#31d17c;
+  color:#07110b;
+  text-decoration:none;
+  padding:13px 28px;
+  border-radius:9px;
+  font-weight:bold;
+  margin-top:10px;
+  transition:.3s;
 }
 
-.ranking-button:hover {
-  background: #24b968;
-  transform: translateY(-3px);
+.ranking-button:hover{
+  background:#24b968;
+  transform:translateY(-3px);
 }
 
-.stat-number {
-  color: #31d17c;
-  font-size: 30px;
-  margin: 12px 0 0;
+.stat-number{
+  color:#31d17c;
+  font-size:30px;
+  margin:12px 0 0;
 }
 
-.leader-list {
-  margin-top: 15px;
-  display: grid;
-  gap: 10px;
+.leader-list{
+  margin-top:15px;
+  display:grid;
+  gap:10px;
 }
 
-.leader-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  background: #111b15;
-  border: 1px solid #24392c;
-  border-radius: 10px;
-  padding: 14px 17px;
+.leader-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  background:#111b15;
+  border:1px solid #24392c;
+  border-radius:10px;
+  padding:14px 17px;
 }
 
-.leader-item a {
-  color: white;
-  text-decoration: none;
-  font-weight: bold;
+.leader-item a{
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
 }
 
-.leader-item a:hover { color: #31d17c; }
+.leader-item a:hover{color:#31d17c}
 
-.leader-value {
-  color: #31d17c;
-  font-weight: bold;
-  white-space: nowrap;
+.leader-value{
+  color:#31d17c;
+  font-weight:bold;
+  white-space:nowrap;
 }
 
-.status-message {
-  color: #a6b8ac;
-  text-align: center;
-  padding: 12px;
+.status-message{
+  color:#a6b8ac;
+  text-align:center;
+  padding:12px;
 }
 
-footer {
-  text-align: center;
-  padding: 30px;
-  color: #819187;
+footer{
+  text-align:center;
+  padding:30px;
+  color:#819187;
 }
 
-@media(max-width:600px) {
-  header { padding: 20px 5%; }
-  .hero h1 { font-size: 36px; }
-  .section { padding: 25px 5%; }
+@media(max-width:600px){
+  header{padding:20px 5%}
+  .hero h1{font-size:36px}
+  .section{padding:25px 5%}
 }
 </style>
 </head>
@@ -309,29 +309,8 @@ footer {
   <h2>PLAYERS | اللاعبون</h2>
   <p>قائمة لاعبي كورة الحارة</p>
 
-  <div class="players-grid">
-    <a href="player.html?name=بدر الشدوخي" class="player-card">بدر الشدوخي</a>
-    <a href="player.html?name=حمد" class="player-card">حمد</a>
-    <a href="player.html?name=تركي الدوسري" class="player-card">تركي الدوسري</a>
-    <a href="player.html?name=تركي السدراني" class="player-card">تركي السدراني</a>
-    <a href="player.html?name=زياد السبيعي" class="player-card">زياد السبيعي</a>
-    <a href="player.html?name=زياد با موسى" class="player-card">زياد با موسى</a>
-    <a href="player.html?name=زياد الخثعمي" class="player-card">زياد ختعمي</a>
-    <a href="player.html?name=صالح سليمان" class="player-card">صالح سليمان</a>
-    <a href="player.html?name=عبد الرحمن الحواس" class="player-card">عبد الرحمن الحواس</a>
-    <a href="player.html?name=عبد الرحمن عبدلي" class="player-card">عبد الرحمن عبدلي</a>
-    <a href="player.html?name=عبد العزيز الحبشي" class="player-card">عبد العزيز الحبشي</a>
-    <a href="player.html?name=عبد العزيز الصالح" class="player-card">عبد العزيز الصالح</a>
-    <a href="player.html?name=عبد الإله العتيبي" class="player-card">عبد الإله العتيبي</a>
-    <a href="player.html?name=عبد الله الدوسري" class="player-card">عبد الله الدوسري</a>
-    <a href="player.html?name=عبد الملك الحناكي" class="player-card">عبد الملك الحناكي</a>
-    <a href="player.html?name=عمار ياسر" class="player-card">عمار ياسر</a>
-    <a href="player.html?name=محمد عبد الحافظ" class="player-card">محمد عبد الحافظ</a>
-    <a href="player.html?name=نواف باحاج" class="player-card">نواف باحاج</a>
-    <a href="player.html?name=نواف با موسى" class="player-card">نواف با موسى</a>
-    <a href="player.html?name=ياسر الدوسري" class="player-card">ياسر الدوسري</a>
-    <a href="player.html?name=يحيى زين" class="player-card">يحيى زين</a>
-    <a href="player.html?name=سلمان علي خبراني" class="player-card">سلمان خبراني</a>
+  <div class="players-grid" id="playersGrid">
+    <p class="status-message">جاري تحميل اللاعبين...</p>
   </div>
 </section>
 
@@ -340,38 +319,78 @@ footer {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "https://qfncvkjrdqvzwnqbrypg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+const SUPABASE_URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
 
-const supabaseClient = window.supabase.createClient(
+const supabaseClient=window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-function setText(id, value) {
-  document.getElementById(id).textContent = value;
+function setText(id,value){
+  document.getElementById(id).textContent=value;
 }
 
-function showEmpty(id, message) {
-  document.getElementById(id).innerHTML =
+function showEmpty(id,message){
+  document.getElementById(id).innerHTML=
     `<p class="status-message">${message}</p>`;
 }
 
-function showLeaders(id, list, field, suffix, decimals = 0) {
-  const container = document.getElementById(id);
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
 
-  if (!list.length) {
-    showEmpty(id, "لا توجد بيانات حتى الآن");
+async function loadPlayers(){
+  const container=document.getElementById("playersGrid");
+
+  const {data,error}=await supabaseClient
+    .from("players")
+    .select("id,full_name")
+    .eq("is_active",true)
+    .order("full_name",{ascending:true});
+
+  if(error){
+    console.error("Players error:",error);
+    container.innerHTML=
+      '<p class="status-message">تعذر تحميل اللاعبين.</p>';
     return;
   }
 
-  container.innerHTML = list.map((player, index) => {
-    const value = Number(player[field]).toFixed(decimals);
+  if(!data||data.length===0){
+    container.innerHTML=
+      '<p class="status-message">لا يوجد لاعبون حاليًا.</p>';
+    return;
+  }
+
+  container.innerHTML=data.map(player=>`
+    <a href="player.html?id=${encodeURIComponent(player.id)}"
+       class="player-card">
+      ${escapeHTML(player.full_name)}
+    </a>
+  `).join("");
+}
+
+function showLeaders(id,list,field,suffix,decimals=0){
+  const container=document.getElementById(id);
+
+  if(!list.length){
+    showEmpty(id,"لا توجد بيانات حتى الآن");
+    return;
+  }
+
+  container.innerHTML=list.map((player,index)=>{
+    const value=Number(player[field]).toFixed(decimals);
 
     return `
       <div class="leader-item">
         <a href="player.html?id=${encodeURIComponent(player.id)}">
-          ${index + 1}. ${player.name}
+          ${index+1}. ${escapeHTML(player.name)}
         </a>
         <span class="leader-value">${value} ${suffix}</span>
       </div>
@@ -379,135 +398,139 @@ function showLeaders(id, list, field, suffix, decimals = 0) {
   }).join("");
 }
 
-async function loadHomeStatistics() {
-  try {
+async function loadHomeStatistics(){
+  try{
+
     const [
       playersResult,
       matchesResult,
       statsResult
-    ] = await Promise.all([
+    ]=await Promise.all([
+
       supabaseClient
         .from("players")
         .select("id,full_name,is_active")
-        .eq("is_active", true),
+        .eq("is_active",true),
 
       supabaseClient
         .from("kh_matches")
         .select("id,goals_a,goals_b,status")
-        .eq("status", "completed"),
+        .eq("status","completed"),
 
       supabaseClient
         .from("kh_player_match_stats")
         .select("player_id,goals,assists,rating,man_of_the_match")
     ]);
 
-    if (playersResult.error) throw playersResult.error;
-    if (matchesResult.error) throw matchesResult.error;
-    if (statsResult.error) throw statsResult.error;
+    if(playersResult.error)throw playersResult.error;
+    if(matchesResult.error)throw matchesResult.error;
+    if(statsResult.error)throw statsResult.error;
 
-    const players = playersResult.data || [];
-    const matches = matchesResult.data || [];
-    const stats = statsResult.data || [];
+    const players=playersResult.data||[];
+    const matches=matchesResult.data||[];
+    const stats=statsResult.data||[];
 
-    setText("playersCount", players.length);
-    setText("matchesCount", matches.length);
+    setText("playersCount",players.length);
+    setText("matchesCount",matches.length);
 
-    const totalGoals = stats.reduce(
-      (sum, row) => sum + Number(row.goals || 0), 0
+    const totalGoals=stats.reduce(
+      (sum,row)=>sum+Number(row.goals||0),0
     );
 
-    const totalAssists = stats.reduce(
-      (sum, row) => sum + Number(row.assists || 0), 0
+    const totalAssists=stats.reduce(
+      (sum,row)=>sum+Number(row.assists||0),0
     );
 
-    const wins = matches.reduce((sum, match) => {
-      const a = Number(match.goals_a || 0);
-      const b = Number(match.goals_b || 0);
-      return sum + (a !== b ? 1 : 0);
-    }, 0);
+    const wins=matches.reduce((sum,match)=>{
+      const a=Number(match.goals_a||0);
+      const b=Number(match.goals_b||0);
+      return sum+(a!==b?1:0);
+    },0);
 
-    setText("goalsCount", totalGoals);
-    setText("assistsCount", totalAssists);
-    setText("winsCount", wins);
+    setText("goalsCount",totalGoals);
+    setText("assistsCount",totalAssists);
+    setText("winsCount",wins);
 
-    const playerMap = new Map();
+    const playerMap=new Map();
 
-    players.forEach(player => {
-      playerMap.set(player.id, {
-        id: player.id,
-        name: player.full_name,
-        goals: 0,
-        assists: 0,
-        ratingTotal: 0,
-        ratingCount: 0,
-        motm: 0
+    players.forEach(player=>{
+      playerMap.set(player.id,{
+        id:player.id,
+        name:player.full_name,
+        goals:0,
+        assists:0,
+        ratingTotal:0,
+        ratingCount:0,
+        motm:0
       });
     });
 
-    stats.forEach(row => {
-      const player = playerMap.get(row.player_id);
-      if (!player) return;
+    stats.forEach(row=>{
+      const player=playerMap.get(row.player_id);
+      if(!player)return;
 
-      player.goals += Number(row.goals || 0);
-      player.assists += Number(row.assists || 0);
+      player.goals+=Number(row.goals||0);
+      player.assists+=Number(row.assists||0);
 
-      if (row.rating !== null && row.rating !== undefined) {
-        player.ratingTotal += Number(row.rating);
+      if(row.rating!==null&&row.rating!==undefined){
+        player.ratingTotal+=Number(row.rating);
         player.ratingCount++;
       }
 
-      if (row.man_of_the_match === true) {
+      if(row.man_of_the_match===true){
         player.motm++;
       }
     });
 
-    const allPlayers = Array.from(playerMap.values());
+    const allPlayers=Array.from(playerMap.values());
 
-    const scorers = allPlayers
-      .filter(p => p.goals > 0)
-      .sort((a, b) => b.goals - a.goals)
-      .slice(0, 3);
+    const scorers=allPlayers
+      .filter(p=>p.goals>0)
+      .sort((a,b)=>b.goals-a.goals)
+      .slice(0,3);
 
-    const assistants = allPlayers
-      .filter(p => p.assists > 0)
-      .sort((a, b) => b.assists - a.assists)
-      .slice(0, 3);
+    const assistants=allPlayers
+      .filter(p=>p.assists>0)
+      .sort((a,b)=>b.assists-a.assists)
+      .slice(0,3);
 
-    const ratedPlayers = allPlayers
-      .filter(p => p.ratingCount > 0)
-      .map(p => ({
+    const ratedPlayers=allPlayers
+      .filter(p=>p.ratingCount>0)
+      .map(p=>({
         ...p,
-        average: p.ratingTotal / p.ratingCount
+        average:p.ratingTotal/p.ratingCount
       }))
-      .sort((a, b) => b.average - a.average)
-      .slice(0, 3);
+      .sort((a,b)=>b.average-a.average)
+      .slice(0,3);
 
-    const motmPlayers = allPlayers
-      .filter(p => p.motm > 0)
-      .sort((a, b) => b.motm - a.motm)
-      .slice(0, 3);
+    const motmPlayers=allPlayers
+      .filter(p=>p.motm>0)
+      .sort((a,b)=>b.motm-a.motm)
+      .slice(0,3);
 
-    showLeaders("topScorers", scorers, "goals", "هدف");
-    showLeaders("topAssists", assistants, "assists", "صناعة");
-    showLeaders("topRated", ratedPlayers, "average", "/ 10", 1);
-    showLeaders("topMOTM", motmPlayers, "motm", "مرة");
+    showLeaders("topScorers",scorers,"goals","هدف");
+    showLeaders("topAssists",assistants,"assists","صناعة");
+    showLeaders("topRated",ratedPlayers,"average","/ 10",1);
+    showLeaders("topMOTM",motmPlayers,"motm","مرة");
 
-  } catch (error) {
-    console.error("Home statistics error:", error);
+  }catch(error){
 
-    setText("playersCount", "!");
-    setText("matchesCount", "!");
-    setText("goalsCount", "!");
-    setText("assistsCount", "!");
-    setText("winsCount", "!");
+    console.error("Home statistics error:",error);
 
-    showEmpty("topScorers", "تعذر تحميل البيانات");
-    showEmpty("topAssists", "تعذر تحميل البيانات");
-    showEmpty("topRated", "تعذر تحميل البيانات");
-    showEmpty("topMOTM", "تعذر تحميل البيانات");
+    setText("playersCount","!");
+    setText("matchesCount","!");
+    setText("goalsCount","!");
+    setText("assistsCount","!");
+    setText("winsCount","!");
+
+    showEmpty("topScorers","تعذر تحميل البيانات");
+    showEmpty("topAssists","تعذر تحميل البيانات");
+    showEmpty("topRated","تعذر تحميل البيانات");
+    showEmpty("topMOTM","تعذر تحميل البيانات");
   }
 }
 
+loadPlayers();
 loadHomeStatistics();
 </script>
 
