@@ -1,63 +1,88 @@
-```html
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تسجيل الدخول | KORA HARA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دخول اللاعبين | KORA HARA</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;min-height:100vh;display:grid;place-items:center;
-background:#080d0b;color:white;font-family:Arial,sans-serif;padding:20px
-}
-.login{
-width:100%;max-width:400px;padding:35px;
-background:#111b15;border:1px solid #244d38;border-radius:18px
-}
-h1{text-align:center;color:#31d17c;margin-bottom:8px}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080d0b;color:white;font-family:Arial;padding:20px}
+.login{width:100%;max-width:400px;padding:30px;background:#111b15;border:1px solid #244d38;border-radius:18px}
+h1{text-align:center;color:#31d17c}
 p{text-align:center;color:#b7c7bd}
 label{display:block;margin:20px 0 8px}
-input{
-width:100%;padding:14px;border-radius:9px;
-border:1px solid #526657;background:#080d0b;color:white;font-size:16px
-}
-button{
-width:100%;margin-top:24px;padding:14px;border:0;
-border-radius:9px;background:#31d17c;color:#07110b;
-font-size:17px;font-weight:bold;cursor:pointer
-}
-.back{display:block;text-align:center;margin-top:20px;color:#31d17c;text-decoration:none}
+input{width:100%;padding:14px;border-radius:9px;border:1px solid #526657;background:#080d0b;color:white;font-size:16px}
+button{width:100%;margin-top:24px;padding:14px;border:0;border-radius:9px;background:#31d17c;color:#07110b;font-size:17px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.back{display:block;text-align:center;margin-top:20px;color:#31d17c}
+#message{line-height:1.8}
 </style>
 </head>
 <body>
 <main class="login">
 <h1>KORA HARA</h1>
-<p>بوابة الدخول الموحدة</p>
+<p>دخول اللاعبين</p>
 
 <form id="loginForm">
-<label for="identity">البريد الإلكتروني أو رقم العضوية</label>
-<input id="identity" required autocomplete="username"
-placeholder="أدخل بيانات الدخول">
+<label for="code">رقم العضوية</label>
+<input id="code" required placeholder="KH-001" autocomplete="username">
 
 <label for="password">كلمة المرور</label>
-<input id="password" type="password" required
-autocomplete="current-password" placeholder="كلمة المرور">
+<input id="password" type="password" required autocomplete="current-password">
 
-<button type="submit">تسجيل الدخول</button>
+<button id="submitButton">تسجيل الدخول</button>
 </form>
 
-<p id="message"></p>
+<p id="message" role="status"></p>
 <a class="back" href="index.html">العودة للرئيسية</a>
 </main>
 
-<script>
-document.getElementById("loginForm").addEventListener("submit",e=>{
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+
+const URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+const supabase=createClient(URL,KEY);
+
+const form=document.getElementById("loginForm");
+const message=document.getElementById("message");
+const button=document.getElementById("submitButton");
+
+form.addEventListener("submit",async e=>{
 e.preventDefault();
-document.getElementById("message").textContent=
-"سيتم تفعيل تسجيل الدخول بعد تجهيز نظام الحسابات.";
+button.disabled=true;
+message.textContent="جارٍ تسجيل الدخول...";
+
+try{
+const code=document.getElementById("code").value.trim().toUpperCase();
+const password=document.getElementById("password").value;
+
+if(!/^KH-\d{3}$/.test(code))throw new Error("رقم العضوية غير صحيح.");
+
+const email=code.toLowerCase()+"@players.korahara.local";
+
+const {data,error}=await supabase.auth.signInWithPassword({
+email,password
+});
+
+if(error)throw new Error("رقم العضوية أو كلمة المرور غير صحيحة.");
+
+const mustChange=data.user.app_metadata?.must_change_password===true;
+
+if(mustChange){
+location.href="change-password.html";
+return;
+}
+
+location.href="player.html";
+
+}catch(error){
+message.style.color="#ff8585";
+message.textContent=error.message;
+button.disabled=false;
+}
 });
 </script>
 </body>
 </html>
-```
