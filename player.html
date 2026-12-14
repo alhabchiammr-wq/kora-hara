@@ -28,11 +28,38 @@ th{color:#39d353}
 .rating{color:#39d353;font-weight:bold}
 .message{color:#aaa;text-align:center;margin:25px 0}
 footer{text-align:center;color:#777;margin-top:45px}
+
+.feedback-form{display:grid;gap:15px;margin-top:20px}
+.feedback-form label{display:block;margin-bottom:8px;color:#ddd}
+.feedback-form input,
+.feedback-form select,
+.feedback-form textarea{
+  width:100%;
+  padding:13px;
+  border-radius:9px;
+  border:1px solid #294334;
+  background:#080d0a;
+  color:white;
+  font-size:15px;
+  font-family:Arial,sans-serif;
+}
+.feedback-form textarea{min-height:130px;resize:vertical}
+.feedback-form button{
+  padding:14px;
+  border:0;
+  border-radius:9px;
+  background:#39d353;
+  color:#071009;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.feedback-form button:disabled{opacity:.5;cursor:not-allowed}
+.feedback-status{text-align:center;margin:10px 0 0;color:#39d353}
 </style>
 </head>
 <body>
 <div class="container">
-
 <a class="back" href="index.html">← العودة إلى اللاعبين</a>
 
 <div class="profile">
@@ -110,6 +137,52 @@ footer{text-align:center;color:#777;margin-top:45px}
   </div>
 </div>
 
+<!-- الاقتراحات والشكاوى: تظهر لصاحب الحساب فقط -->
+<div class="section" id="feedbackSection" hidden>
+  <h2>📩 الاقتراحات والشكاوى</h2>
+  <p style="color:#aaa;line-height:1.8">
+    عندك اقتراح لتطوير كورة الحارة أو شكوى تبي توصلها للإدارة؟
+    اكتبها هنا وستصل للإدارة بشكل خاص.
+  </p>
+
+  <form class="feedback-form" id="feedbackForm">
+    <div>
+      <label for="feedbackCategory">نوع الرسالة</label>
+      <select id="feedbackCategory" required>
+        <option value="suggestion">اقتراح</option>
+        <option value="complaint">شكوى</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="feedbackSubject">عنوان الرسالة</label>
+      <input
+        id="feedbackSubject"
+        type="text"
+        maxlength="120"
+        placeholder="اكتب عنوان الاقتراح أو الشكوى"
+        required
+      >
+    </div>
+
+    <div>
+      <label for="feedbackMessage">تفاصيل الرسالة</label>
+      <textarea
+        id="feedbackMessage"
+        maxlength="3000"
+        placeholder="اكتب رسالتك بالتفصيل..."
+        required
+      ></textarea>
+    </div>
+
+    <button type="submit" id="feedbackSubmit">
+      إرسال إلى الإدارة
+    </button>
+
+    <p class="feedback-status" id="feedbackStatus"></p>
+  </form>
+</div>
+
 <p class="message" id="message"></p>
 <footer>KORA HARA © 2026 - 2027</footer>
 </div>
@@ -125,6 +198,9 @@ const el=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const playerId=params.get("id");
 const playerName=params.get("name");
+
+let feedbackUser=null;
+let feedbackPlayerId=null;
 
 function escapeHTML(value){
   return String(value).replace(/[&<>"']/g,c=>({
@@ -148,8 +224,8 @@ async function loadPlayer(){
 
   const session=sessionData.session;
   let profilePlayerId=playerId;
+  let isOwnProfile=false;
 
-  // تحويل اللاعب إلى صفحة تغيير كلمة المرور إذا كانت مؤقتة
   if(session){
     const user=session.user;
 
@@ -190,6 +266,10 @@ async function loadPlayer(){
     }
 
     profilePlayerId=account.player_id;
+    isOwnProfile=true;
+
+    feedbackUser=session.user;
+    feedbackPlayerId=account.player_id;
   }
 
   let query=db
@@ -228,6 +308,11 @@ async function loadPlayer(){
     ?"رقم القميص: "+player.shirt_number
     :"الملف الشخصي الرسمي";
 
+  // إظهار النموذج في ملف اللاعب الشخصي الخاص فقط
+  if(isOwnProfile && feedbackUser && feedbackPlayerId){
+    el("feedbackSection").hidden=false;
+  }
+
   await loadStats(player.id);
 }
 
@@ -244,7 +329,6 @@ async function loadStats(playerId){
   }
 
   const rows=stats||[];
-
   const goals=rows.reduce((s,r)=>s+Number(r.goals||0),0);
   const assists=rows.reduce((s,r)=>s+Number(r.assists||0),0);
   const motm=rows.filter(r=>r.man_of_the_match).length;
@@ -315,6 +399,52 @@ async function loadStats(playerId){
     </tr>`;
   }).join("");
 }
+
+// إرسال الاقتراحات والشكاوى
+el("feedbackForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+
+  if(!feedbackUser || !feedbackPlayerId){
+    el("feedbackStatus").textContent="يجب تسجيل الدخول بحساب اللاعب أولاً.";
+    return;
+  }
+
+  const category=el("feedbackCategory").value;
+  const subject=el("feedbackSubject").value.trim();
+  const message=el("feedbackMessage").value.trim();
+
+  if(!subject || !message){
+    el("feedbackStatus").textContent="يرجى تعبئة جميع الحقول.";
+    return;
+  }
+
+  const button=el("feedbackSubmit");
+  button.disabled=true;
+  button.textContent="جارٍ الإرسال...";
+  el("feedbackStatus").textContent="";
+
+  const {error}=await db
+    .from("kh_player_feedback")
+    .insert({
+      player_id:feedbackPlayerId,
+      user_id:feedbackUser.id,
+      category:category,
+      subject:subject,
+      message:message
+    });
+
+  button.disabled=false;
+  button.textContent="إرسال إلى الإدارة";
+
+  if(error){
+    console.error("Feedback error:",error);
+    el("feedbackStatus").textContent="تعذر إرسال الرسالة. حاول مرة أخرى.";
+    return;
+  }
+
+  el("feedbackForm").reset();
+  el("feedbackStatus").textContent="✅ تم إرسال رسالتك بنجاح إلى الإدارة.";
+});
 
 loadPlayer();
 </script>
