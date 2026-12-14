@@ -139,12 +139,65 @@ function showError(message){
 
 async function loadPlayer(){
 
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+
+  if(sessionError){
+    showError("تعذر التحقق من تسجيل الدخول.");
+    return;
+  }
+
+  const session=sessionData.session;
+  let profilePlayerId=playerId;
+
+  // تحويل اللاعب إلى صفحة تغيير كلمة المرور إذا كانت مؤقتة
+  if(session){
+    const user=session.user;
+
+    if(user.app_metadata?.account_type==="player" &&
+       user.app_metadata?.must_change_password===true){
+      location.href="change-password.html";
+      return;
+    }
+  }
+
+  // دخول اللاعب إلى ملفه الشخصي دون الحاجة إلى رابط يحتوي على ID
+  if(!playerId && !playerName){
+
+    if(!session){
+      location.href="login.html";
+      return;
+    }
+
+    if(session.user.app_metadata?.account_type!=="player"){
+      showError("هذه الصفحة مخصصة لحسابات اللاعبين.");
+      return;
+    }
+
+    const {data:account,error:accountError}=await db
+      .from("player_accounts")
+      .select("player_id")
+      .eq("user_id",session.user.id)
+      .maybeSingle();
+
+    if(accountError){
+      showError("تعذر العثور على حساب اللاعب: "+accountError.message);
+      return;
+    }
+
+    if(!account){
+      showError("لا يوجد لاعب مرتبط بهذا الحساب.");
+      return;
+    }
+
+    profilePlayerId=account.player_id;
+  }
+
   let query=db
     .from("players")
     .select("id,full_name,position,shirt_number,birth_year,height_cm");
 
-  if(playerId){
-    query=query.eq("id",playerId);
+  if(profilePlayerId){
+    query=query.eq("id",profilePlayerId);
   }else if(playerName){
     query=query.eq("full_name",playerName);
   }else{
