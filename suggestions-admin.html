@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KORA HARA | الاقتراحات والشكاوى</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b0b0b;
+      color: #fff;
+      padding: 20px;
+    }
+    .container { max-width: 1100px; margin: auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+    h1 { margin: 0; font-size: 25px; }
+    .muted { color: #aaa; font-size: 13px; }
+    button, select {
+      border: 1px solid #444;
+      border-radius: 9px;
+      padding: 11px 14px;
+      background: #202020;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover { background: #333; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat, .feedback {
+      background: #171717;
+      border: 1px solid #292929;
+      border-radius: 13px;
+      padding: 17px;
+    }
+    .stat strong {
+      display: block;
+      font-size: 27px;
+      margin-top: 8px;
+    }
+    .feedback { margin-bottom: 14px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .player { font-size: 17px; font-weight: bold; }
+    .tag {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      background: #303030;
+      margin-left: 5px;
+    }
+    .suggestion { color: #8bd5ff; }
+    .complaint { color: #ff9999; }
+    .subject { font-size: 17px; font-weight: bold; margin: 14px 0 8px; }
+    .message {
+      background: #101010;
+      border-radius: 9px;
+      padding: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .meta {
+      color: #999;
+      font-size: 12px;
+      margin-top: 12px;
+    }
+    .status { min-width: 150px; }
+    #message { margin: 20px 0; color: #ddd; }
+    .empty { text-align: center; padding: 40px; color: #aaa; }
+    @media (max-width: 600px) {
+      body { padding: 13px; }
+      .stats { grid-template-columns: 1fr; }
+      h1 { font-size: 21px; }
+      .status { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>الاقتراحات والشكاوى</h1>
+      <div class="muted">إدارة رسائل لاعبي كورة حارة</div>
+    </div>
+    <div>
+      <button onclick="loadFeedback()">تحديث القائمة</button>
+      <button onclick="location.href='admin.html'">لوحة الإدارة</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="muted">إجمالي الرسائل</span>
+      <strong id="totalCount">0</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">رسائل جديدة</span>
+      <strong id="newCount">0</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">تم حلها</span>
+      <strong id="resolvedCount">0</strong>
+    </div>
+  </div>
+
+  <div id="message">جارٍ تحميل الرسائل...</div>
+  <div id="feedbackList"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://qfncvkjrdqvzwnqbrypg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function formatDate(value) {
+  return new Date(value).toLocaleString("ar-SA", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
+function statusName(status) {
+  return {
+    new: "جديدة",
+    reviewed: "تمت المراجعة",
+    resolved: "تم الحل"
+  }[status] || status;
+}
+
+async function loadFeedback() {
+  const message = document.getElementById("message");
+  const list = document.getElementById("feedbackList");
+
+  message.textContent = "جارٍ تحميل الرسائل...";
+  list.innerHTML = "";
+
+  const { data: sessionData } = await db.auth.getSession();
+  const session = sessionData?.session;
+
+  if (!session) {
+    message.textContent = "يجب تسجيل دخول الإدارة أولاً.";
+    return;
+  }
+
+  const { data, error } = await db
+    .from("kh_player_feedback")
+    .select(`
+      id,
+      player_id,
+      category,
+      subject,
+      message,
+      status,
+      created_at,
+      players (
+        full_name,
+        player_code,
+        shirt_number,
+        position
+      )
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    message.textContent = "تعذر تحميل الرسائل. تأكد من صلاحيات الإدارة وسياسات قاعدة البيانات.";
+    return;
+  }
+
+  const feedback = data || [];
+
+  document.getElementById("totalCount").textContent = feedback.length;
+  document.getElementById("newCount").textContent =
+    feedback.filter(item => item.status === "new").length;
+  document.getElementById("resolvedCount").textContent =
+    feedback.filter(item => item.status === "resolved").length;
+
+  if (!feedback.length) {
+    message.textContent = "";
+    list.innerHTML = '<div class="empty">لا توجد اقتراحات أو شكاوى حتى الآن.</div>';
+    return;
+  }
+
+  message.textContent = `عدد الرسائل: ${feedback.length}`;
+
+  list.innerHTML = feedback.map(item => {
+    const player = item.players || {};
+    const category = item.category === "complaint" ? "شكوى" : "اقتراح";
+    const categoryClass = item.category === "complaint" ? "complaint" : "suggestion";
+
+    return `
+      <article class="feedback">
+        <div class="top">
+          <div>
+            <div class="player">${escapeHTML(player.full_name || "لا يوجد اسم")}</div>
+            <div class="muted">
+              رقم اللاعب: ${escapeHTML(player.player_code || "-")}
+              | رقم القميص: ${escapeHTML(player.shirt_number ?? "-")}
+              | المركز: ${escapeHTML(player.position || "-")}
+            </div>
+          </div>
+          <span class="tag ${categoryClass}">${category}</span>
+        </div>
+
+        <div class="subject">${escapeHTML(item.subject)}</div>
+        <div class="message">${escapeHTML(item.message)}</div>
+
+        <div class="top" style="margin-top:14px;margin-bottom:0">
+          <div class="meta">تاريخ الإرسال: ${escapeHTML(formatDate(item.created_at))}</div>
+          <select class="status" data-id="${escapeHTML(item.id)}"
+                  onchange="changeStatus(this)">
+            <option value="new" ${item.status === "new" ? "selected" : ""}>جديدة</option>
+            <option value="reviewed" ${item.status === "reviewed" ? "selected" : ""}>تمت المراجعة</option>
+            <option value="resolved" ${item.status === "resolved" ? "selected" : ""}>تم الحل</option>
+          </select>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+async function changeStatus(select) {
+  const id = select.dataset.id;
+  const status = select.value;
+
+  select.disabled = true;
+
+  const { error } = await db
+    .from("kh_player_feedback")
+    .update({ status })
+    .eq("id", id);
+
+  select.disabled = false;
+
+  if (error) {
+    alert("تعذر تحديث حالة الرسالة. تأكد من صلاحيات الإدارة.");
+    console.error(error);
+    await loadFeedback();
+    return;
+  }
+
+  await loadFeedback();
+}
+
+loadFeedback();
+</script>
+</body>
+</html>
