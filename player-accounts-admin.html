@@ -14,22 +14,25 @@ h1,h2{color:#75d58b;text-align:center}
 label{display:block;margin:16px 0 8px}
 input,select{width:100%;padding:14px;border-radius:8px;border:1px solid #526657;background:#101713;color:white;font-size:16px}
 button{padding:13px 18px;background:#4b9b60;color:white;border:0;border-radius:8px;cursor:pointer;font-size:16px;font-weight:bold}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:grid;gap:10px;margin-top:20px}
+.reset{background:#b87932}
+.back{background:#34463a}
 #result{line-height:2;white-space:pre-wrap}
 .hint{color:#aab9ae;line-height:1.8}
 .success{background:#102b1b;padding:15px;border-radius:10px;margin-top:15px}
+.danger{background:#382019;padding:15px;border-radius:10px;margin-top:15px}
 </style>
 </head>
 <body>
 <main>
 <div class="panel">
 <h1>KORA HARA</h1>
-<h2>إنشاء حساب لاعب</h2>
+<h2>إدارة حسابات اللاعبين</h2>
 <p id="status" class="hint">جارٍ التحقق من الصلاحيات...</p>
 
-<form id="accountForm">
 <label>اختر اللاعب</label>
-<select id="playerSelect" required>
+<select id="playerSelect">
 <option value="">جارٍ تحميل اللاعبين...</option>
 </select>
 
@@ -39,13 +42,16 @@ button:disabled{opacity:.5}
 <label>اسم اللاعب</label>
 <input id="playerName" readonly>
 
-<button id="createBtn" type="submit" disabled>إنشاء الحساب وتوليد كلمة المرور</button>
-</form>
+<div class="actions">
+<button id="createBtn" disabled>إنشاء حساب جديد</button>
+<button id="resetBtn" class="reset" disabled>إعادة تعيين كلمة المرور</button>
+</div>
 
 <div id="result" aria-live="polite"></div>
 </div>
+
 <p style="text-align:center;margin-top:20px">
-<button onclick="location.href='admin.html'">العودة للإدارة</button>
+<button class="back" onclick="location.href='admin.html'">العودة للإدارة</button>
 </p>
 </main>
 
@@ -60,121 +66,182 @@ const status=document.getElementById("status");
 const select=document.getElementById("playerSelect");
 const codeInput=document.getElementById("playerCode");
 const nameInput=document.getElementById("playerName");
-const button=document.getElementById("createBtn");
+const createBtn=document.getElementById("createBtn");
+const resetBtn=document.getElementById("resetBtn");
 const result=document.getElementById("result");
-const form=document.getElementById("accountForm");
 
 let players=[];
 
+async function getSession(){
+  const {data,error}=await supabase.auth.getSession();
+  if(error||!data.session) {
+    location.href="admin-login.html";
+    throw new Error("يرجى تسجيل دخول المدير.");
+  }
+  return data.session;
+}
+
 async function start(){
-const {data,error}=await supabase.auth.getSession();
-if(error||!data.session){
-location.href="admin-login.html";return;
-}
+  try{
+    const session=await getSession();
 
-const {data:roles,error:roleError}=await supabase
-.from("admin_roles").select("role")
-.eq("user_id",data.session.user.id)
-.in("role",["admin","general_manager"]);
+    const {data:roles,error:roleError}=await supabase
+      .from("admin_roles")
+      .select("role")
+      .eq("user_id",session.user.id)
+      .in("role",["admin","general_manager"]);
 
-if(roleError||!roles?.length){
-status.textContent="ليس لديك صلاحية إدارة الحسابات.";return;
-}
+    if(roleError||!roles?.length){
+      status.textContent="ليس لديك صلاحية إدارة الحسابات.";
+      return;
+    }
 
-const {data:list,error:listError}=await supabase
-.from("players")
-.select("id,player_code,full_name,is_active")
-.order("player_code");
+    const {data:list,error:listError}=await supabase
+      .from("players")
+      .select("id,player_code,full_name,is_active")
+      .order("player_code");
 
-if(listError){
-status.textContent="تعذر تحميل اللاعبين: "+listError.message;return;
-}
+    if(listError) throw listError;
 
-players=(list||[]).filter(p=>p.is_active!==false);
-select.innerHTML='<option value="">اختر اللاعب</option>';
+    players=(list||[]).filter(p=>p.is_active!==false);
 
-players.forEach(p=>{
-const option=document.createElement("option");
-option.value=p.id;
-option.textContent=p.player_code+" - "+p.full_name;
-select.appendChild(option);
-});
+    select.innerHTML='<option value="">اختر اللاعب</option>';
 
-status.textContent="تم التحقق. عدد اللاعبين: "+players.length;
-button.disabled=false;
+    players.forEach(p=>{
+      const option=document.createElement("option");
+      option.value=p.id;
+      option.textContent=p.player_code+" - "+p.full_name;
+      select.appendChild(option);
+    });
+
+    status.textContent="تم التحقق من الصلاحيات. عدد اللاعبين: "+players.length;
+    createBtn.disabled=false;
+    resetBtn.disabled=false;
+
+  }catch(error){
+    status.textContent="حدث خطأ: "+error.message;
+  }
 }
 
 select.addEventListener("change",()=>{
-const p=players.find(x=>String(x.id)===select.value);
-codeInput.value=p?.player_code||"";
-nameInput.value=p?.full_name||"";
-result.innerHTML="";
+  const p=players.find(x=>String(x.id)===select.value);
+  codeInput.value=p?.player_code||"";
+  nameInput.value=p?.full_name||"";
+  result.innerHTML="";
 });
 
-form.addEventListener("submit",async e=>{
-e.preventDefault();
-const p=players.find(x=>String(x.id)===select.value);
-if(!p)return;
+async function callFunction(functionName,playerCode){
+  const session=await getSession();
 
-button.disabled=true;
-result.textContent="جارٍ إنشاء الحساب...";
+  const response=await fetch(URL+"/functions/v1/"+functionName,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":KEY,
+      "Authorization":"Bearer "+session.access_token
+    },
+    body:JSON.stringify({player_code:playerCode})
+  });
 
-try{
-const {data,error}=await supabase.auth.getSession();
-if(error||!data.session)throw new Error("انتهت الجلسة، سجل دخولك مجددًا.");
+  const out=await response.json().catch(()=>({}));
 
-const response=await fetch(URL+"/functions/v1/create-player-account",{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"apikey":KEY,
-"Authorization":"Bearer "+data.session.access_token
-},
-body:JSON.stringify({player_code:p.player_code})
-});
+  if(!response.ok||!out.success){
+    throw new Error(out.error||"تعذر تنفيذ العملية.");
+  }
 
-const out=await response.json();
-if(!response.ok||!out.success)throw new Error(out.error||"فشل إنشاء الحساب.");
-
-result.innerHTML="";
-const box=document.createElement("div");
-box.className="success";
-
-const title=document.createElement("h3");
-title.textContent="تم إنشاء الحساب بنجاح";
-
-const code=document.createElement("p");
-code.textContent="رقم العضوية: "+out.player_code;
-
-const name=document.createElement("p");
-name.textContent="اسم اللاعب: "+out.player_name;
-
-const pass=document.createElement("p");
-pass.textContent="كلمة المرور المؤقتة: "+out.temporary_password;
-
-const copy=document.createElement("button");
-copy.textContent="نسخ بيانات الدخول";
-copy.onclick=async()=>{
-await navigator.clipboard.writeText(
-"رقم العضوية: "+out.player_code+"\nكلمة المرور: "+out.temporary_password
-);
-copy.textContent="تم النسخ";
-};
-
-const note=document.createElement("p");
-note.className="hint";
-note.textContent="أرسل البيانات للاعب بشكل آمن. لن تظهر كلمة المرور مرة أخرى بعد مغادرة هذه الصفحة.";
-
-box.append(title,code,name,pass,copy,note);
-result.appendChild(box);
-select.value="";
-codeInput.value="";
-nameInput.value="";
-}catch(err){
-result.textContent="تعذر إنشاء الحساب: "+err.message;
-}finally{
-button.disabled=false;
+  return out;
 }
+
+function showCredentials(out,title){
+  result.innerHTML="";
+
+  const box=document.createElement("div");
+  box.className="success";
+
+  const heading=document.createElement("h3");
+  heading.textContent=title;
+
+  const code=document.createElement("p");
+  code.textContent="رقم العضوية: "+out.player_code;
+
+  const name=document.createElement("p");
+  name.textContent="اسم اللاعب: "+out.player_name;
+
+  const pass=document.createElement("p");
+  pass.textContent="كلمة المرور المؤقتة: "+out.temporary_password;
+
+  const copy=document.createElement("button");
+  copy.textContent="نسخ بيانات الدخول";
+
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(
+        "رقم العضوية: "+out.player_code+
+        "\nكلمة المرور: "+out.temporary_password
+      );
+      copy.textContent="تم النسخ";
+    }catch{
+      copy.textContent="تعذر النسخ، انسخ البيانات يدويًا";
+    }
+  };
+
+  const note=document.createElement("p");
+  note.className="hint";
+  note.textContent="احتفظ بكلمة المرور وأرسلها للاعب بشكل آمن. لن تظهر مرة أخرى بعد مغادرة الصفحة.";
+
+  box.append(heading,code,name,pass,copy,note);
+  result.appendChild(box);
+}
+
+createBtn.addEventListener("click",async()=>{
+  const p=players.find(x=>String(x.id)===select.value);
+  if(!p){
+    result.textContent="اختر اللاعب أولاً.";
+    return;
+  }
+
+  createBtn.disabled=true;
+  resetBtn.disabled=true;
+  result.textContent="جارٍ إنشاء الحساب...";
+
+  try{
+    const out=await callFunction("create-player-account",p.player_code);
+    showCredentials(out,"تم إنشاء الحساب بنجاح");
+  }catch(error){
+    result.textContent="تعذر إنشاء الحساب: "+error.message;
+  }finally{
+    createBtn.disabled=false;
+    resetBtn.disabled=false;
+  }
+});
+
+resetBtn.addEventListener("click",async()=>{
+  const p=players.find(x=>String(x.id)===select.value);
+  if(!p){
+    result.textContent="اختر اللاعب أولاً.";
+    return;
+  }
+
+  const confirmed=confirm(
+    "هل تريد إعادة تعيين كلمة مرور اللاعب "+p.full_name+
+    "؟\nسيتم إلغاء كلمة المرور القديمة."
+  );
+
+  if(!confirmed)return;
+
+  createBtn.disabled=true;
+  resetBtn.disabled=true;
+  result.textContent="جارٍ إعادة تعيين كلمة المرور...";
+
+  try{
+    const out=await callFunction("reset-player-password",p.player_code);
+    showCredentials(out,"تمت إعادة تعيين كلمة المرور بنجاح");
+  }catch(error){
+    result.textContent="تعذرت إعادة التعيين: "+error.message;
+  }finally{
+    createBtn.disabled=false;
+    resetBtn.disabled=false;
+  }
 });
 
 start();
