@@ -11,11 +11,11 @@
 body{margin:0;background:#101713;color:white;font-family:Arial,sans-serif;padding:20px}
 header{background:#19231c;padding:22px;border-radius:14px;text-align:center}
 h1{color:#75d58b}
-main{max-width:950px;margin:25px auto}
+main{max-width:1000px;margin:25px auto}
 input,select{width:100%;padding:13px;border-radius:8px;border:1px solid #526657;background:#19231c;color:white;font-size:16px;margin:7px 0 15px}
 label{display:block;color:#b9c9bd;font-size:14px}
 table{width:100%;border-collapse:collapse;background:#19231c;border-radius:10px;overflow:hidden}
-th,td{padding:13px;border-bottom:1px solid #34463a;text-align:right}
+th,td{padding:13px;border-bottom:1px solid #34463a;text-align:right;vertical-align:middle}
 th{color:#75d58b}
 button{padding:10px 13px;background:#4b9b60;color:white;border:0;border-radius:8px;cursor:pointer;font-weight:bold}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -27,8 +27,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .actions{display:flex;gap:7px;flex-wrap:wrap}
 #status{color:#b9c9bd}
-#formStatus,#addStatus{color:#75d58b;min-height:20px}
+#formStatus,#addStatus{color:#75d58b;min-height:20px;line-height:1.7}
 #notice{line-height:1.8;color:#b9c9bd}
+.photo{
+ width:52px;height:52px;border-radius:50%;
+ object-fit:cover;border:2px solid #75d58b;
+ background:#34463a;display:block
+}
+.photo-preview{
+ width:100px;height:100px;border-radius:50%;
+ object-fit:cover;border:2px solid #75d58b;
+ margin:8px 0 15px;background:#34463a
+}
+.photo-cell{min-width:75px}
+.small-note{font-size:12px;color:#aab9ad;line-height:1.7}
 @media(max-width:600px){
  .grid{grid-template-columns:1fr}
  body{padding:12px}
@@ -47,7 +59,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <main>
 
-<!-- إضافة لاعب جديد -->
+<!-- إضافة لاعب -->
 <div class="panel">
 <h2>إضافة لاعب جديد</h2>
 
@@ -62,7 +74,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <div>
 <label for="newCode">رقم العضوية</label>
-<input id="newCode" type="text" placeholder="KH-038" pattern="KH-[0-9]{3}" title="مثال: KH-038" required maxlength="6" style="direction:ltr;text-align:right">
+<input id="newCode" type="text" placeholder="KH-038" pattern="KH-[0-9]{3}" required maxlength="6" style="direction:ltr;text-align:right">
 </div>
 
 <div>
@@ -87,12 +99,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 </div>
 
+<label for="newPhoto">الصورة الشخصية للاعب</label>
+<input id="newPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+
+<img id="newPhotoPreview" class="photo-preview" hidden alt="معاينة الصورة">
+
+<p class="small-note">الصيغ المدعومة: JPG و PNG و WEBP. الحد الأقصى 5 ميجابايت.</p>
+
 <p id="addStatus"></p>
 
 <button id="addBtn" type="submit">إضافة اللاعب</button>
 
 </form>
 </div>
+
 
 <!-- قائمة اللاعبين -->
 <h2>قائمة اللاعبين</h2>
@@ -106,6 +126,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <table>
 <thead>
 <tr>
+<th>الصورة</th>
 <th>رقم العضوية</th>
 <th>اسم اللاعب</th>
 <th>المركز</th>
@@ -117,10 +138,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </table>
 </div>
 
+
 <!-- تعديل اللاعب -->
 <div class="panel" id="editPanel" hidden>
+
 <h2>تعديل بيانات اللاعب</h2>
 <p id="selectedName"></p>
+
+<img id="currentPhoto" class="photo-preview" hidden alt="صورة اللاعب">
 
 <form id="editForm">
 
@@ -156,6 +181,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 </div>
 
+<div>
+<label for="editPhoto">تغيير الصورة الشخصية</label>
+<input id="editPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+</div>
+
+<p class="small-note">اترك الخانة فارغة إذا كنت لا تريد تغيير الصورة.</p>
+
 <p id="formStatus"></p>
 
 <div class="actions">
@@ -173,6 +205,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </button>
 
 </main>
+
 
 <script type="module">
 
@@ -197,9 +230,18 @@ const addForm=document.getElementById("addPlayerForm");
 const addStatus=document.getElementById("addStatus");
 const addBtn=document.getElementById("addBtn");
 
+const newPhoto=document.getElementById("newPhoto");
+const newPhotoPreview=document.getElementById("newPhotoPreview");
+const editPhoto=document.getElementById("editPhoto");
+const currentPhoto=document.getElementById("currentPhoto");
+
 let allPlayers=[];
 let selectedPlayer=null;
 
+const PHOTO_BUCKET="player-photos";
+
+
+// التحقق من المدير
 async function checkAdmin(){
 
  const {data:{session},error:sessionError}=await supabase.auth.getSession();
@@ -222,6 +264,91 @@ async function checkAdmin(){
 
  return true;
 }
+
+
+// مسار صورة اللاعب
+function photoPath(playerId){
+ return "players/"+playerId+"/profile";
+}
+
+
+// رابط الصورة
+function getPhotoUrl(playerId){
+
+ const path=photoPath(playerId);
+
+ const {data}=supabase
+ .storage
+ .from(PHOTO_BUCKET)
+ .getPublicUrl(path);
+
+ return data.publicUrl+"?t="+Date.now();
+}
+
+
+// التحقق من الصورة
+function validatePhoto(file){
+
+ if(!file)return "اختر صورة أولاً.";
+
+ const allowed=["image/jpeg","image/png","image/webp"];
+
+ if(!allowed.includes(file.type)){
+  return "الصيغ المسموحة JPG و PNG و WEBP فقط.";
+ }
+
+ if(file.size>5*1024*1024){
+  return "حجم الصورة يجب ألا يتجاوز 5 ميجابايت.";
+ }
+
+ return null;
+}
+
+
+// رفع صورة اللاعب
+async function uploadPlayerPhoto(playerId,file){
+
+ const path=photoPath(playerId);
+
+ const {error}=await supabase
+ .storage
+ .from(PHOTO_BUCKET)
+ .upload(path,file,{
+  upsert:true,
+  contentType:file.type,
+  cacheControl:"0"
+ });
+
+ if(error)throw error;
+
+ return getPhotoUrl(playerId);
+}
+
+
+// معاينة صورة الإضافة
+newPhoto.addEventListener("change",()=>{
+
+ const file=newPhoto.files[0];
+
+ if(!file){
+  newPhotoPreview.hidden=true;
+  return;
+ }
+
+ const problem=validatePhoto(file);
+
+ if(problem){
+  addStatus.textContent=problem;
+  newPhoto.value="";
+  newPhotoPreview.hidden=true;
+  return;
+ }
+
+ newPhotoPreview.src=URL.createObjectURL(file);
+ newPhotoPreview.hidden=false;
+ addStatus.textContent="";
+
+});
 
 
 // تحميل اللاعبين
@@ -261,6 +388,8 @@ addForm.addEventListener("submit",async event=>{
  const birthValue=document.getElementById("newBirth").value.trim();
  const heightValue=document.getElementById("newHeight").value.trim();
 
+ const file=newPhoto.files[0];
+
  const shirt=shirtValue?Number(shirtValue):null;
  const birth=birthValue?Number(birthValue):null;
  const height=heightValue?Number(heightValue):null;
@@ -278,6 +407,14 @@ addForm.addEventListener("submit",async event=>{
  if(allPlayers.some(p=>(p.player_code||"").toUpperCase()===playerCode)){
   addStatus.textContent="رقم العضوية مستخدم بالفعل.";
   return;
+ }
+
+ if(file){
+  const problem=validatePhoto(file);
+  if(problem){
+   addStatus.textContent=problem;
+   return;
+  }
  }
 
  if(shirt!==null&&(!Number.isInteger(shirt)||shirt<0||shirt>999)){
@@ -308,20 +445,40 @@ addForm.addEventListener("submit",async event=>{
  addBtn.disabled=true;
  addStatus.textContent="جارٍ إضافة اللاعب...";
 
- const {error}=await supabase
-  .from("players")
-  .insert(playerData);
-
- addBtn.disabled=false;
+ const {data:createdPlayer,error}=await supabase
+ .from("players")
+ .insert(playerData)
+ .select("id")
+ .single();
 
  if(error){
+  addBtn.disabled=false;
   addStatus.textContent="تعذرت إضافة اللاعب: "+error.message;
   return;
  }
 
- addStatus.textContent="تمت إضافة اللاعب بنجاح.";
+ if(file){
+
+  addStatus.textContent="تمت إضافة اللاعب. جارٍ رفع الصورة...";
+
+  try{
+   await uploadPlayerPhoto(createdPlayer.id,file);
+  }catch(error){
+   addBtn.disabled=false;
+   addStatus.textContent=
+    "تمت إضافة اللاعب، لكن تعذر رفع الصورة: "+error.message+
+    " يمكنك رفعها لاحقًا من تعديل اللاعب.";
+   await loadPlayers();
+   return;
+  }
+
+ }
+
+ addBtn.disabled=false;
+ addStatus.textContent="تمت إضافة اللاعب وصورته بنجاح.";
 
  addForm.reset();
+ newPhotoPreview.hidden=true;
 
  await loadPlayers();
 
@@ -336,6 +493,22 @@ function render(players){
  players.forEach(player=>{
 
   const tr=document.createElement("tr");
+
+  const photoCell=document.createElement("td");
+  photoCell.className="photo-cell";
+
+  const img=document.createElement("img");
+  img.className="photo";
+  img.alt="صورة "+player.full_name;
+  img.loading="lazy";
+  img.src=getPhotoUrl(player.id);
+
+  img.onerror=()=>{
+   img.removeAttribute("src");
+   img.alt="لا توجد صورة";
+  };
+
+  photoCell.appendChild(img);
 
   const code=document.createElement("td");
   code.textContent=player.player_code??"-";
@@ -372,7 +545,7 @@ function render(players){
   buttons.append(editBtn,toggleBtn,deleteBtn);
   action.appendChild(buttons);
 
-  tr.append(code,name,position,state,action);
+  tr.append(photoCell,code,name,position,state,action);
   tbody.appendChild(tr);
 
  });
@@ -458,12 +631,24 @@ async function deletePlayer(player){
 
  }
 
+ notice.textContent="جارٍ حذف صورة اللاعب...";
+
+ const {error:photoError}=await supabase
+ .storage
+ .from(PHOTO_BUCKET)
+ .remove([photoPath(player.id)]);
+
+ if(photoError){
+  notice.textContent="تعذر حذف صورة اللاعب: "+photoError.message;
+  return;
+ }
+
  notice.textContent="تم التحقق. جارٍ حذف اللاعب...";
 
  const {error}=await supabase
-  .from("players")
-  .delete()
-  .eq("id",player.id);
+ .from("players")
+ .delete()
+ .eq("id",player.id);
 
  if(error){
   notice.textContent=
@@ -472,7 +657,7 @@ async function deletePlayer(player){
   return;
  }
 
- notice.textContent="تم حذف اللاعب نهائيًا بنجاح.";
+ notice.textContent="تم حذف اللاعب وصورته بنجاح.";
 
  await loadPlayers();
 
@@ -493,6 +678,14 @@ function openEditor(player){
  document.getElementById("shirtNumber").value=player.shirt_number??"";
  document.getElementById("active").value=String(player.is_active??true);
 
+ currentPhoto.src=getPhotoUrl(player.id);
+ currentPhoto.hidden=false;
+
+ currentPhoto.onerror=()=>{
+  currentPhoto.hidden=true;
+ };
+
+ editPhoto.value="";
  formStatus.textContent="";
  panel.hidden=false;
 
@@ -506,11 +699,12 @@ document.getElementById("cancelBtn").addEventListener("click",()=>{
 
  panel.hidden=true;
  selectedPlayer=null;
+ editPhoto.value="";
 
 });
 
 
-// حفظ التعديلات
+// حفظ التعديلات وتغيير الصورة
 form.addEventListener("submit",async event=>{
 
  event.preventDefault();
@@ -521,9 +715,19 @@ form.addEventListener("submit",async event=>{
  const heightValue=document.getElementById("height").value.trim();
  const shirtValue=document.getElementById("shirtNumber").value.trim();
 
+ const file=editPhoto.files[0];
+
  const birthYear=birthValue?Number(birthValue):null;
  const height=heightValue?Number(heightValue):null;
  const shirtNumber=shirtValue?Number(shirtValue):null;
+
+ if(file){
+  const problem=validatePhoto(file);
+  if(problem){
+   formStatus.textContent=problem;
+   return;
+  }
+ }
 
  if(birthYear!==null&&(!Number.isInteger(birthYear)||birthYear<1900||birthYear>2100)){
   formStatus.textContent="تحقق من سنة الميلاد.";
@@ -552,18 +756,33 @@ form.addEventListener("submit",async event=>{
  formStatus.textContent="جارٍ حفظ البيانات...";
 
  const {error}=await supabase
-  .from("players")
-  .update(updates)
-  .eq("id",selectedPlayer.id);
-
- saveBtn.disabled=false;
+ .from("players")
+ .update(updates)
+ .eq("id",selectedPlayer.id);
 
  if(error){
+  saveBtn.disabled=false;
   formStatus.textContent="تعذر الحفظ: "+error.message;
   return;
  }
 
- formStatus.textContent="تم حفظ بيانات اللاعب بنجاح.";
+ if(file){
+
+  formStatus.textContent="تم حفظ البيانات. جارٍ رفع الصورة...";
+
+  try{
+   await uploadPlayerPhoto(selectedPlayer.id,file);
+  }catch(error){
+   saveBtn.disabled=false;
+   formStatus.textContent="تم حفظ البيانات، لكن تعذر رفع الصورة: "+error.message;
+   await loadPlayers();
+   return;
+  }
+
+ }
+
+ saveBtn.disabled=false;
+ formStatus.textContent="تم حفظ بيانات اللاعب وصورته بنجاح.";
 
  panel.hidden=true;
  selectedPlayer=null;
