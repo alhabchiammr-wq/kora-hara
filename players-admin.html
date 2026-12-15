@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>إدارة اللاعبين | KORA HARA</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101713;color:white;font-family:Arial,sans-serif;padding:20px}
@@ -26,7 +27,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .actions{display:flex;gap:7px;flex-wrap:wrap}
 #status{color:#b9c9bd}
-#formStatus{color:#75d58b;min-height:20px}
+#formStatus,#addStatus{color:#75d58b;min-height:20px}
 #notice{line-height:1.8;color:#b9c9bd}
 @media(max-width:600px){
  .grid{grid-template-columns:1fr}
@@ -36,6 +37,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -45,8 +47,58 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <main>
 
+<!-- إضافة لاعب جديد -->
+<div class="panel">
+<h2>إضافة لاعب جديد</h2>
+
+<form id="addPlayerForm">
+
+<div class="grid">
+
+<div>
+<label for="newName">اسم اللاعب</label>
+<input id="newName" type="text" placeholder="اسم اللاعب الكامل" required maxlength="100">
+</div>
+
+<div>
+<label for="newCode">رقم العضوية</label>
+<input id="newCode" type="text" placeholder="KH-038" pattern="KH-[0-9]{3}" title="مثال: KH-038" required maxlength="6" style="direction:ltr;text-align:right">
+</div>
+
+<div>
+<label for="newPosition">المركز</label>
+<input id="newPosition" type="text" placeholder="مثال: مهاجم">
+</div>
+
+<div>
+<label for="newShirt">رقم القميص</label>
+<input id="newShirt" type="number" min="0" max="999" placeholder="رقم القميص">
+</div>
+
+<div>
+<label for="newBirth">سنة الميلاد</label>
+<input id="newBirth" type="number" min="1900" max="2100" placeholder="مثال: 2005">
+</div>
+
+<div>
+<label for="newHeight">الطول بالسنتيمتر</label>
+<input id="newHeight" type="number" min="50" max="250" step="0.5" placeholder="مثال: 175">
+</div>
+
+</div>
+
+<p id="addStatus"></p>
+
+<button id="addBtn" type="submit">إضافة اللاعب</button>
+
+</form>
+</div>
+
+<!-- قائمة اللاعبين -->
 <h2>قائمة اللاعبين</h2>
+
 <input id="search" placeholder="ابحث باسم اللاعب أو رقم العضوية">
+
 <p id="status">جارٍ تحميل اللاعبين...</p>
 <p id="notice"></p>
 
@@ -65,12 +117,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </table>
 </div>
 
+<!-- تعديل اللاعب -->
 <div class="panel" id="editPanel" hidden>
 <h2>تعديل بيانات اللاعب</h2>
 <p id="selectedName"></p>
 
 <form id="editForm">
+
 <div class="grid">
+
 <div>
 <label for="birthYear">سنة الميلاد</label>
 <input id="birthYear" type="number" min="1900" max="2100">
@@ -98,17 +153,21 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <option value="false">غير نشط</option>
 </select>
 </div>
+
 </div>
 
 <p id="formStatus"></p>
+
 <div class="actions">
 <button id="saveBtn" type="submit">حفظ التعديلات</button>
 <button type="button" class="secondary" id="cancelBtn">إلغاء</button>
 </div>
+
 </form>
 </div>
 
 <br>
+
 <button class="secondary" onclick="location.href='admin.html'">
 العودة للوحة الإدارة
 </button>
@@ -116,25 +175,33 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </main>
 
 <script type="module">
+
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
 const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
+
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const status=document.getElementById("status");
 const tbody=document.getElementById("players");
 const search=document.getElementById("search");
+
 const panel=document.getElementById("editPanel");
 const form=document.getElementById("editForm");
 const formStatus=document.getElementById("formStatus");
 const saveBtn=document.getElementById("saveBtn");
 const notice=document.getElementById("notice");
 
+const addForm=document.getElementById("addPlayerForm");
+const addStatus=document.getElementById("addStatus");
+const addBtn=document.getElementById("addBtn");
+
 let allPlayers=[];
 let selectedPlayer=null;
 
 async function checkAdmin(){
+
  const {data:{session},error:sessionError}=await supabase.auth.getSession();
 
  if(sessionError||!session){
@@ -156,7 +223,10 @@ async function checkAdmin(){
  return true;
 }
 
+
+// تحميل اللاعبين
 async function loadPlayers(){
+
  if(!await checkAdmin())return;
 
  const {data,error}=await supabase
@@ -171,13 +241,100 @@ async function loadPlayers(){
 
  allPlayers=data||[];
  render(allPlayers);
+
  status.textContent="عدد اللاعبين: "+allPlayers.length;
 }
 
+
+// إضافة لاعب جديد
+addForm.addEventListener("submit",async event=>{
+
+ event.preventDefault();
+
+ if(!await checkAdmin())return;
+
+ const fullName=document.getElementById("newName").value.trim();
+ const playerCode=document.getElementById("newCode").value.trim().toUpperCase();
+ const positionValue=document.getElementById("newPosition").value.trim();
+
+ const shirtValue=document.getElementById("newShirt").value.trim();
+ const birthValue=document.getElementById("newBirth").value.trim();
+ const heightValue=document.getElementById("newHeight").value.trim();
+
+ const shirt=shirtValue?Number(shirtValue):null;
+ const birth=birthValue?Number(birthValue):null;
+ const height=heightValue?Number(heightValue):null;
+
+ if(!fullName){
+  addStatus.textContent="اكتب اسم اللاعب.";
+  return;
+ }
+
+ if(!/^KH-[0-9]{3}$/.test(playerCode)){
+  addStatus.textContent="رقم العضوية يجب أن يكون مثل KH-038.";
+  return;
+ }
+
+ if(allPlayers.some(p=>(p.player_code||"").toUpperCase()===playerCode)){
+  addStatus.textContent="رقم العضوية مستخدم بالفعل.";
+  return;
+ }
+
+ if(shirt!==null&&(!Number.isInteger(shirt)||shirt<0||shirt>999)){
+  addStatus.textContent="تحقق من رقم القميص.";
+  return;
+ }
+
+ if(birth!==null&&(!Number.isInteger(birth)||birth<1900||birth>2100)){
+  addStatus.textContent="تحقق من سنة الميلاد.";
+  return;
+ }
+
+ if(height!==null&&(!Number.isFinite(height)||height<50||height>250)){
+  addStatus.textContent="تحقق من الطول.";
+  return;
+ }
+
+ const playerData={
+  player_code:playerCode,
+  full_name:fullName,
+  position:positionValue||null,
+  shirt_number:shirt,
+  birth_year:birth,
+  height_cm:height,
+  is_active:true
+ };
+
+ addBtn.disabled=true;
+ addStatus.textContent="جارٍ إضافة اللاعب...";
+
+ const {error}=await supabase
+  .from("players")
+  .insert(playerData);
+
+ addBtn.disabled=false;
+
+ if(error){
+  addStatus.textContent="تعذرت إضافة اللاعب: "+error.message;
+  return;
+ }
+
+ addStatus.textContent="تمت إضافة اللاعب بنجاح.";
+
+ addForm.reset();
+
+ await loadPlayers();
+
+});
+
+
+// عرض اللاعبين
 function render(players){
+
  tbody.replaceChildren();
 
  players.forEach(player=>{
+
   const tr=document.createElement("tr");
 
   const code=document.createElement("td");
@@ -217,10 +374,15 @@ function render(players){
 
   tr.append(code,name,position,state,action);
   tbody.appendChild(tr);
+
  });
+
 }
 
+
+// تفعيل وتعطيل اللاعب
 async function togglePlayer(player){
+
  if(!await checkAdmin())return;
 
  const newState=player.is_active===false;
@@ -248,9 +410,13 @@ async function togglePlayer(player){
  :"تم تعطيل اللاعب بنجاح.";
 
  await loadPlayers();
+
 }
 
+
+// حذف اللاعب
 async function deletePlayer(player){
+
  if(!await checkAdmin())return;
 
  const confirmed=confirm(
@@ -262,7 +428,6 @@ async function deletePlayer(player){
 
  notice.textContent="جارٍ التحقق من ارتباطات اللاعب...";
 
- // فحص الحسابات والبيانات المعروفة قبل الحذف
  const relatedTables=[
   "player_accounts",
   "kh_match_attendance_votes",
@@ -271,6 +436,7 @@ async function deletePlayer(player){
  ];
 
  for(const table of relatedTables){
+
   const {count,error}=await supabase
    .from(table)
    .select("id",{count:"exact",head:true})
@@ -289,6 +455,7 @@ async function deletePlayer(player){
     "استخدم خيار تعطيل بدل الحذف.";
    return;
   }
+
  }
 
  notice.textContent="تم التحقق. جارٍ حذف اللاعب...";
@@ -306,10 +473,15 @@ async function deletePlayer(player){
  }
 
  notice.textContent="تم حذف اللاعب نهائيًا بنجاح.";
+
  await loadPlayers();
+
 }
 
+
+// فتح التعديل
 function openEditor(player){
+
  selectedPlayer=player;
 
  document.getElementById("selectedName").textContent=
@@ -323,15 +495,24 @@ function openEditor(player){
 
  formStatus.textContent="";
  panel.hidden=false;
+
  panel.scrollIntoView({behavior:"smooth",block:"start"});
+
 }
 
+
+// إلغاء التعديل
 document.getElementById("cancelBtn").addEventListener("click",()=>{
+
  panel.hidden=true;
  selectedPlayer=null;
+
 });
 
+
+// حفظ التعديلات
 form.addEventListener("submit",async event=>{
+
  event.preventDefault();
 
  if(!selectedPlayer||!await checkAdmin())return;
@@ -383,21 +564,32 @@ form.addEventListener("submit",async event=>{
  }
 
  formStatus.textContent="تم حفظ بيانات اللاعب بنجاح.";
+
  panel.hidden=true;
  selectedPlayer=null;
+
  await loadPlayers();
+
 });
 
+
+// البحث بالاسم أو رقم العضوية
 search.addEventListener("input",()=>{
+
  const q=search.value.trim().toLowerCase();
 
  render(allPlayers.filter(p=>
   (p.full_name||"").toLowerCase().includes(q)||
   String(p.player_code??"").toLowerCase().includes(q)
  ));
+
 });
 
+
+// تشغيل الصفحة
 loadPlayers();
+
 </script>
+
 </body>
 </html>
