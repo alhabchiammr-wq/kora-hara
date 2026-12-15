@@ -127,7 +127,7 @@ loginButton.disabled=true;
 show("جارٍ إرسال رابط الاستعادة...","#aab9ae");
 
 try{
-const redirectTo=new URL("reset-password.html",window.location.href).href;
+const redirectTo=window.location.origin+"/kora-hara/reset-password.html";
 
 const {error}=await supabase.auth.resetPasswordForEmail(email,{
 redirectTo
