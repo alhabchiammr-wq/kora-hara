@@ -5,13 +5,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KORA HARA | Player</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:25px;font-family:Arial,sans-serif;background:#080d0a;color:white}
 .container{max-width:850px;margin:auto}
 .back{color:#39d353;text-decoration:none;font-weight:bold}
 .profile{margin-top:30px;padding:35px 20px;text-align:center;background:#151b18;border:1px solid #244d38;border-radius:18px}
-.avatar{width:100px;height:100px;margin:auto;border-radius:50%;background:#244d38;display:grid;place-items:center;font-size:42px}
+.avatar{width:120px;height:120px;margin:auto;border-radius:50%;background:#244d38;display:grid;place-items:center;font-size:42px;overflow:hidden;border:3px solid #39d353}
+.avatar img{width:100%;height:100%;object-fit:cover;display:none}
 h1{margin-bottom:10px}
 .position{color:#39d353;font-size:18px}
 .details{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px;margin-top:20px}
@@ -56,18 +58,85 @@ footer{text-align:center;color:#777;margin-top:45px}
 }
 .feedback-form button:disabled{opacity:.5;cursor:not-allowed}
 .feedback-status{text-align:center;margin:10px 0 0;color:#39d353}
+
+.photo-tools{margin-top:17px}
+.photo-tools input{display:none}
+.photo-button{
+ display:inline-block;
+ padding:11px 18px;
+ border-radius:9px;
+ background:#39d353;
+ color:#071009;
+ font-weight:bold;
+ cursor:pointer;
+}
+.photo-preview{
+ display:block;
+ width:100px;
+ height:100px;
+ margin:15px auto;
+ border-radius:50%;
+ object-fit:cover;
+ border:2px solid #39d353;
+}
+.photo-status{color:#39d353;font-size:14px;line-height:1.7}
+.photo-help{color:#999;font-size:12px;margin-top:10px}
+
+@media(max-width:600px){
+ body{padding:14px}
+ .profile{padding:25px 12px}
+ .details{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .detail{padding:18px 10px}
+ .value{font-size:21px}
+}
 </style>
 </head>
+
 <body>
 <div class="container">
+
 <a class="back" href="index.html">← العودة إلى اللاعبين</a>
 
 <div class="profile">
-  <div class="avatar">⚽</div>
+
+  <div class="avatar">
+    <span id="avatarFallback">⚽</span>
+    <img id="playerPhoto" alt="الصورة الشخصية للاعب">
+  </div>
+
   <h1 id="playerName">جاري التحميل...</h1>
   <p class="position" id="playerPosition">لاعب الفريق</p>
   <p id="shirtNumber">الملف الشخصي الرسمي</p>
+
+  <!-- تغيير الصورة لصاحب الحساب فقط -->
+  <div class="photo-tools" id="photoTools" hidden>
+
+    <label class="photo-button" for="photoInput">
+      تغيير الصورة الشخصية
+    </label>
+
+    <input
+      type="file"
+      id="photoInput"
+      accept="image/jpeg,image/png,image/webp"
+    >
+
+    <img id="photoPreview" class="photo-preview" hidden alt="معاينة الصورة">
+
+    <button id="uploadPhotoBtn" type="button" hidden>
+      حفظ الصورة
+    </button>
+
+    <p class="photo-help">
+      JPG أو PNG أو WEBP — الحد الأقصى 5 ميجابايت.
+    </p>
+
+    <p id="photoStatus" class="photo-status"></p>
+
+  </div>
+
 </div>
+
 
 <div class="details">
   <div class="detail">
@@ -88,6 +157,7 @@ footer{text-align:center;color:#777;margin-top:45px}
   </div>
 </div>
 
+
 <div class="details">
   <div class="detail">
     <div class="label">⚽ المباريات المقيمة</div>
@@ -107,6 +177,7 @@ footer{text-align:center;color:#777;margin-top:45px}
   </div>
 </div>
 
+
 <div class="section">
   <h2>🏆 إنجازات اللاعب</h2>
   <div class="details">
@@ -116,6 +187,7 @@ footer{text-align:center;color:#777;margin-top:45px}
     </div>
   </div>
 </div>
+
 
 <div class="section">
   <h2>📊 سجل المباريات والتقييمات</h2>
@@ -137,7 +209,8 @@ footer{text-align:center;color:#777;margin-top:45px}
   </div>
 </div>
 
-<!-- الاقتراحات والشكاوى: تظهر لصاحب الحساب فقط -->
+
+<!-- الاقتراحات والشكاوى -->
 <div class="section" id="feedbackSection" hidden>
   <h2>📩 الاقتراحات والشكاوى</h2>
   <p style="color:#aaa;line-height:1.8">
@@ -146,6 +219,7 @@ footer{text-align:center;color:#777;margin-top:45px}
   </p>
 
   <form class="feedback-form" id="feedbackForm">
+
     <div>
       <label for="feedbackCategory">نوع الرسالة</label>
       <select id="feedbackCategory" required>
@@ -156,23 +230,14 @@ footer{text-align:center;color:#777;margin-top:45px}
 
     <div>
       <label for="feedbackSubject">عنوان الرسالة</label>
-      <input
-        id="feedbackSubject"
-        type="text"
-        maxlength="120"
-        placeholder="اكتب عنوان الاقتراح أو الشكوى"
-        required
-      >
+      <input id="feedbackSubject" type="text" maxlength="120"
+        placeholder="اكتب عنوان الاقتراح أو الشكوى" required>
     </div>
 
     <div>
       <label for="feedbackMessage">تفاصيل الرسالة</label>
-      <textarea
-        id="feedbackMessage"
-        maxlength="3000"
-        placeholder="اكتب رسالتك بالتفصيل..."
-        required
-      ></textarea>
+      <textarea id="feedbackMessage" maxlength="3000"
+        placeholder="اكتب رسالتك بالتفصيل..." required></textarea>
     </div>
 
     <button type="submit" id="feedbackSubmit">
@@ -183,11 +248,15 @@ footer{text-align:center;color:#777;margin-top:45px}
   </form>
 </div>
 
+
 <p class="message" id="message"></p>
 <footer>KORA HARA © 2026 - 2027</footer>
+
 </div>
 
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL="https://qfncvkjrdqvzwnqbrypg.supabase.co";
 const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
@@ -195,12 +264,18 @@ const SUPABASE_KEY="sb_publishable_fufIlSI8qBzob9fbzm8yXg_80tiHPze";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const el=id=>document.getElementById(id);
 
+const PHOTO_BUCKET="player-photos";
+
 const params=new URLSearchParams(location.search);
 const playerId=params.get("id");
 const playerName=params.get("name");
 
 let feedbackUser=null;
 let feedbackPlayerId=null;
+let ownPlayerId=null;
+let selectedPhoto=null;
+let previewUrl=null;
+
 
 function escapeHTML(value){
   return String(value).replace(/[&<>"']/g,c=>({
@@ -213,6 +288,155 @@ function showError(message){
   el("message").textContent=message;
 }
 
+
+// مسار صورة اللاعب
+function photoPath(id){
+  return "players/"+id+"/profile";
+}
+
+
+// عرض صورة اللاعب
+function displayPlayerPhoto(id){
+
+  const {data}=db.storage
+    .from(PHOTO_BUCKET)
+    .getPublicUrl(photoPath(id));
+
+  const image=el("playerPhoto");
+  const fallback=el("avatarFallback");
+
+  image.onload=()=>{
+    image.style.display="block";
+    fallback.style.display="none";
+  };
+
+  image.onerror=()=>{
+    image.style.display="none";
+    fallback.style.display="grid";
+  };
+
+  image.src=data.publicUrl+"?t="+Date.now();
+}
+
+
+// التحقق من الصورة
+function validatePhoto(file){
+
+  if(!file)return "اختر صورة أولاً.";
+
+  const allowed=["image/jpeg","image/png","image/webp"];
+
+  if(!allowed.includes(file.type)){
+    return "الصيغ المسموحة JPG و PNG و WEBP فقط.";
+  }
+
+  if(file.size>5*1024*1024){
+    return "حجم الصورة يجب ألا يتجاوز 5 ميجابايت.";
+  }
+
+  return null;
+}
+
+
+// اختيار الصورة ومعاينتها
+el("photoInput").addEventListener("change",()=>{
+
+  const file=el("photoInput").files[0];
+
+  el("photoStatus").textContent="";
+  el("uploadPhotoBtn").hidden=true;
+  el("photoPreview").hidden=true;
+
+  selectedPhoto=null;
+
+  if(previewUrl){
+    URL.revokeObjectURL(previewUrl);
+    previewUrl=null;
+  }
+
+  if(!file)return;
+
+  const problem=validatePhoto(file);
+
+  if(problem){
+    el("photoStatus").textContent=problem;
+    el("photoInput").value="";
+    return;
+  }
+
+  selectedPhoto=file;
+  previewUrl=URL.createObjectURL(file);
+
+  el("photoPreview").src=previewUrl;
+  el("photoPreview").hidden=false;
+  el("uploadPhotoBtn").hidden=false;
+
+  el("photoStatus").textContent="راجع الصورة ثم اضغط حفظ الصورة.";
+
+});
+
+
+// رفع صورة اللاعب
+async function uploadOwnPhoto(){
+
+  if(!selectedPhoto||!ownPlayerId||!feedbackUser){
+    el("photoStatus").textContent="تعذر تحديد حساب اللاعب.";
+    return;
+  }
+
+  const problem=validatePhoto(selectedPhoto);
+
+  if(problem){
+    el("photoStatus").textContent=problem;
+    return;
+  }
+
+  const button=el("uploadPhotoBtn");
+
+  button.disabled=true;
+  button.textContent="جارٍ رفع الصورة...";
+  el("photoStatus").textContent="يرجى الانتظار...";
+
+  const path=photoPath(ownPlayerId);
+
+  const {error}=await db.storage
+    .from(PHOTO_BUCKET)
+    .upload(path,selectedPhoto,{
+      upsert:true,
+      contentType:selectedPhoto.type,
+      cacheControl:"0"
+    });
+
+  button.disabled=false;
+  button.textContent="حفظ الصورة";
+
+  if(error){
+    console.error("Photo upload error:",error);
+    el("photoStatus").textContent=
+      "تعذر رفع الصورة: "+error.message;
+    return;
+  }
+
+  displayPlayerPhoto(ownPlayerId);
+
+  selectedPhoto=null;
+  el("photoInput").value="";
+  el("photoPreview").hidden=true;
+  button.hidden=true;
+
+  if(previewUrl){
+    URL.revokeObjectURL(previewUrl);
+    previewUrl=null;
+  }
+
+  el("photoStatus").textContent="✅ تم تغيير صورتك الشخصية بنجاح.";
+
+}
+
+el("uploadPhotoBtn").addEventListener("click",uploadOwnPhoto);
+
+
+// تحميل بيانات اللاعب
 async function loadPlayer(){
 
   const {data:sessionData,error:sessionError}=await db.auth.getSession();
@@ -236,7 +460,7 @@ async function loadPlayer(){
     }
   }
 
-  // دخول اللاعب إلى ملفه الشخصي دون الحاجة إلى رابط يحتوي على ID
+  // دخول اللاعب إلى ملفه الشخصي
   if(!playerId && !playerName){
 
     if(!session){
@@ -270,6 +494,7 @@ async function loadPlayer(){
 
     feedbackUser=session.user;
     feedbackPlayerId=account.player_id;
+    ownPlayerId=account.player_id;
   }
 
   let query=db
@@ -301,21 +526,31 @@ async function loadPlayer(){
   el("playerPosition").textContent=player.position||"لاعب KORA HARA";
   el("position").textContent=player.position||"-";
   el("birthYear").textContent=player.birth_year??"-";
+
   el("height").textContent=player.height_cm
     ?Number(player.height_cm)+" سم":"-";
+
   el("shirt").textContent=player.shirt_number??"-";
+
   el("shirtNumber").textContent=player.shirt_number!=null
     ?"رقم القميص: "+player.shirt_number
     :"الملف الشخصي الرسمي";
 
-  // إظهار النموذج في ملف اللاعب الشخصي الخاص فقط
+  // عرض صورة اللاعب في ملفه العام والخاص
+  displayPlayerPhoto(player.id);
+
+  // إظهار أدوات تغيير الصورة لصاحب الحساب فقط
   if(isOwnProfile && feedbackUser && feedbackPlayerId){
+    el("photoTools").hidden=false;
     el("feedbackSection").hidden=false;
   }
 
   await loadStats(player.id);
+
 }
 
+
+// تحميل الإحصائيات
 async function loadStats(playerId){
 
   const {data:stats,error}=await db
@@ -329,9 +564,11 @@ async function loadStats(playerId){
   }
 
   const rows=stats||[];
+
   const goals=rows.reduce((s,r)=>s+Number(r.goals||0),0);
   const assists=rows.reduce((s,r)=>s+Number(r.assists||0),0);
   const motm=rows.filter(r=>r.man_of_the_match).length;
+
   const rated=rows.filter(r=>r.rating!==null&&r.rating!==undefined);
 
   const average=rated.length
@@ -342,6 +579,7 @@ async function loadStats(playerId){
   el("goals").textContent=goals;
   el("assists").textContent=assists;
   el("motm").textContent=motm;
+
   el("averageRating").textContent=average===null
     ?"لا يوجد":average.toFixed(2);
 
@@ -379,6 +617,7 @@ async function loadStats(playerId){
   });
 
   el("history").innerHTML=sorted.map(r=>{
+
     const m=matchMap[r.match_id];
 
     const matchName=m
@@ -397,15 +636,20 @@ async function loadStats(playerId){
       <td>${Number(r.assists||0)}</td>
       <td class="rating">${rating}</td>
     </tr>`;
+
   }).join("");
+
 }
+
 
 // إرسال الاقتراحات والشكاوى
 el("feedbackForm").addEventListener("submit",async function(event){
+
   event.preventDefault();
 
   if(!feedbackUser || !feedbackPlayerId){
-    el("feedbackStatus").textContent="يجب تسجيل الدخول بحساب اللاعب أولاً.";
+    el("feedbackStatus").textContent=
+      "يجب تسجيل الدخول بحساب اللاعب أولاً.";
     return;
   }
 
@@ -419,6 +663,7 @@ el("feedbackForm").addEventListener("submit",async function(event){
   }
 
   const button=el("feedbackSubmit");
+
   button.disabled=true;
   button.textContent="جارٍ الإرسال...";
   el("feedbackStatus").textContent="";
@@ -438,15 +683,21 @@ el("feedbackForm").addEventListener("submit",async function(event){
 
   if(error){
     console.error("Feedback error:",error);
-    el("feedbackStatus").textContent="تعذر إرسال الرسالة. حاول مرة أخرى.";
+    el("feedbackStatus").textContent=
+      "تعذر إرسال الرسالة. حاول مرة أخرى.";
     return;
   }
 
   el("feedbackForm").reset();
-  el("feedbackStatus").textContent="✅ تم إرسال رسالتك بنجاح إلى الإدارة.";
+
+  el("feedbackStatus").textContent=
+    "✅ تم إرسال رسالتك بنجاح إلى الإدارة.";
+
 });
 
+
 loadPlayer();
+
 </script>
 </body>
 </html>
