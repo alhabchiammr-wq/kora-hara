@@ -211,7 +211,9 @@ setText("playersCount",players.length);
 setText("matchesCount",matches.length);
 setText("goalsCount",stats.reduce((s,r)=>s+Number(r.goals||0),0));
 setText("assistsCount",stats.reduce((s,r)=>s+Number(r.assists||0),0));
-setText("winsCount",matches.reduce((s,m)=>s+(Number(m.goals_a||0)!==Number(m.goals_b||0)?1:0),0));
+
+/* احتساب الفوز فقط عندما تكون أهداف كورة الحارة أكبر من أهداف الخصم */
+setText("winsCount",matches.reduce((s,m)=>s+(Number(m.goals_a||0)>Number(m.goals_b||0)?1:0),0));
 
 const map=new Map();
 players.forEach(p=>map.set(p.id,{id:p.id,name:p.full_name,goals:0,assists:0,ratingTotal:0,ratingCount:0,motm:0}));
